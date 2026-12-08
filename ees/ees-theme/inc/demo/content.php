@@ -759,6 +759,7 @@ function ees_demo_pages() {
 				ees_b_h( 'L’affidabilità nasce dalle persone.' )
 				. ees_b_p( 'Ogni fase critica è eseguita da personale certificato, formato in modo continuo e abilitato dal sistema MES per quella specifica attività. Un reparto Test Engineering interno sviluppa e valida sistemi ATE con competenze hardware, software e meccaniche.' )
 				. ees_b_details( 'Formazione', ees_b_p( 'Programmi di addestramento continuo, riesami periodici, aggiornamenti coordinati con gli standard IPC ed ECSS. Molti dei migliori professionisti di EES hanno iniziato e costruito la propria carriera qui.' ) )
+				. ees_b_sc( '[ees_people]' )
 				. ees_b_details( 'Continuità', ees_b_p( 'EES è alla seconda generazione direzionale e mantiene un turnover molto basso: know-how ed expertise restano costanti e confluiscono nel processo. L’automazione e l’intelligenza artificiale tolgono le parti ripetitive e liberano spazio per ciò che richiede giudizio ed esperienza.' ) ),
 				'ees-section'
 			)

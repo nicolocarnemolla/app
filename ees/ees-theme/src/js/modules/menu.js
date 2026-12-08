@@ -251,7 +251,8 @@ export function initMenu({ reducedMotion }) {
 		const gsap = await loadGsap();
 		if (!isOpen) return;
 		const tl = gsap.timeline();
-		tl.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' })
+		// il sipario scende, come nelle transizioni tra pagine
+		tl.fromTo(overlay, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'power3.inOut', clearProps: 'clipPath' })
 			.fromTo(svg.querySelectorAll('.trace'), { strokeDasharray: 1, strokeDashoffset: 1 }, {
 				strokeDashoffset: 0,
 				duration: 0.8,
@@ -286,7 +287,8 @@ export function initMenu({ reducedMotion }) {
 			return;
 		}
 		const gsap = await loadGsap();
-		gsap.to(overlay, { opacity: 0, duration: 0.2, ease: 'power1.in', onComplete: finish });
+		// e risale
+		gsap.fromTo(overlay, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.36, ease: 'power3.inOut', onComplete: () => (finish(), overlay.style.removeProperty('clip-path')) });
 	}
 
 	toggle.addEventListener('click', () => (isOpen ? close() : open()));

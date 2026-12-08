@@ -7,7 +7,7 @@
  */
 
 ?>
-<div class="menu-overlay" id="site-menu" data-menu hidden>
+<div class="menu-overlay theme-dark" id="site-menu" data-menu hidden>
 	<div class="menu-overlay__bg" data-menu-backdrop></div>
 	<div class="menu-overlay__inner container">
 		<svg class="menu-overlay__traces" aria-hidden="true" focusable="false" data-menu-traces></svg>

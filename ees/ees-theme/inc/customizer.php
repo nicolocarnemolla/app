@@ -41,6 +41,32 @@ function ees_defaults() {
 		'stat4_value'       => '100%',
 		'stat4_label'       => 'copertura ispezione AOI e X-Ray',
 
+		// Scheda esplosa (home): ogni layer racconta una competenza EES.
+		'stack_eyebrow'     => 'Dentro ogni scheda',
+		'stack_title'       => 'Una scheda, cinque strati di competenza.',
+		'stack_text'        => 'Una scheda open hardware reale a 4 layer, letta dal suo ODB++. Scorri e separala strato per strato: ognuno corrisponde a una fase che seguiamo in casa.',
+		'stack1_title'      => 'Tracciabilità',
+		'stack1_text'       => 'La serigrafia dà un nome a ogni componente. Noi diamo un seriale a ogni scheda: il MES registra materiali, macchine e parametri, componente per componente.',
+		'stack2_title'      => 'Qualità',
+		'stack2_text'       => 'La solder mask decide dove va la lega. SPI 3D sulla pasta, AOI 3D a 18 µm dopo la rifusione, operatori certificati IPC-A-610 Classe 3.',
+		'stack3_title'      => 'Produzione SMT',
+		'stack3_text'       => 'Sul rame top si posano i componenti: dal 01005 al µBGA passo 0,4 mm, oltre 280.000 componenti all’ora, rifusione Vapour Phase sotto vuoto con void sotto il 2%.',
+		'stack4_title'      => 'Test e analisi',
+		'stack4_text'       => 'Il dielettrico nasconde via e giunti: li vediamo con X-Ray Planar CT, li misuriamo con Flying Probe. Ogni esito resta legato al seriale.',
+		'stack5_title'      => 'Sviluppo e DFM',
+		'stack5_text'       => 'Il rame bottom chiude lo stackup. Lo progettiamo con simulazioni SI/PI e analisi DFM, DFA e DFT prima che la scheda arrivi in linea.',
+
+		// Persone: foto reali di reparti e operatori (caricate dal Customizer).
+		'people_eyebrow'    => 'Persone',
+		'people_title'      => 'L’affidabilità nasce dalle persone.',
+		'people_text'       => 'Ogni fase critica è eseguita da personale certificato, formato in modo continuo e abilitato dal MES per quella specifica attività. Un turnover molto basso tiene il know-how dentro il processo.',
+		'people1_image'     => 0,
+		'people1_caption'   => 'Linea SMT: ogni operatore è abilitato dal MES alla sua fase',
+		'people2_image'     => 0,
+		'people2_caption'   => 'Ispezione e rework: operatori certificati IPC-A-610 Specialist e Trainer',
+		'people3_image'     => 0,
+		'people3_caption'   => 'Tre linee SMT hi-rel e una linea prototipale, stessi parametri dal prototipo alla serie',
+
 		// Sezioni home.
 		'clients_title'     => 'Ci affidano progetti dove l’errore non è un’opzione',
 		'sectors_eyebrow'   => 'Settori',
@@ -127,6 +153,22 @@ add_action(
 				'title'  => __( 'Sezioni della home', 'ees' ),
 				'fields' => array(),
 			),
+			'ees_stack'    => array(
+				'title'  => __( 'Scheda esplosa (home)', 'ees' ),
+				'fields' => array(
+					'stack_eyebrow' => array( __( 'Occhiello', 'ees' ), 'text' ),
+					'stack_title'   => array( __( 'Titolo', 'ees' ), 'text' ),
+					'stack_text'    => array( __( 'Testo introduttivo', 'ees' ), 'textarea' ),
+				),
+			),
+			'ees_people'   => array(
+				'title'  => __( 'Persone (foto reali)', 'ees' ),
+				'fields' => array(
+					'people_eyebrow' => array( __( 'Occhiello', 'ees' ), 'text' ),
+					'people_title'   => array( __( 'Titolo', 'ees' ), 'text' ),
+					'people_text'    => array( __( 'Testo', 'ees' ), 'textarea' ),
+				),
+			),
 			'ees_timeline' => array(
 				'title'  => __( 'Timeline tracciabilità', 'ees' ),
 				'fields' => array(),
@@ -165,6 +207,18 @@ add_action(
 			/* translators: %d: fase */
 			$sections['ees_timeline']['fields'][ "step{$i}_text" ] = array( sprintf( __( 'Fase %d: testo', 'ees' ), $i ), 'textarea' );
 		}
+		for ( $i = 1; $i <= 3; $i++ ) {
+			/* translators: %d: numero foto */
+			$sections['ees_people']['fields'][ "people{$i}_image" ] = array( sprintf( __( 'Foto %d (reale: persone al lavoro in EES)', 'ees' ), $i ), 'media' );
+			/* translators: %d: numero foto */
+			$sections['ees_people']['fields'][ "people{$i}_caption" ] = array( sprintf( __( 'Foto %d: didascalia', 'ees' ), $i ), 'text' );
+		}
+		for ( $i = 1; $i <= 5; $i++ ) {
+			/* translators: %d: strato */
+			$sections['ees_stack']['fields'][ "stack{$i}_title" ] = array( sprintf( __( 'Strato %d: titolo', 'ees' ), $i ), 'text' );
+			/* translators: %d: strato */
+			$sections['ees_stack']['fields'][ "stack{$i}_text" ] = array( sprintf( __( 'Strato %d: testo', 'ees' ), $i ), 'textarea' );
+		}
 		foreach ( array( 'clients_title', 'sectors_eyebrow', 'sectors_title', 'sectors_text', 'services_eyebrow', 'services_title', 'services_text', 'quality_eyebrow', 'quality_title', 'quality_text', 'trace_eyebrow', 'trace_title', 'trace_text', 'audience_eyebrow', 'audience_title', 'aud1_title', 'aud1_text', 'aud2_title', 'aud2_text', 'contact_eyebrow', 'contact_title', 'contact_text' ) as $key ) {
 			$sections['ees_home']['fields'][ $key ] = array( ucfirst( str_replace( '_', ' ', $key ) ), str_ends_with( $key, '_text' ) ? 'textarea' : 'text' );
 		}
@@ -181,7 +235,7 @@ add_action(
 					$sanitize = 'sanitize_email';
 				} elseif ( 'checkbox' === $type ) {
 					$sanitize = 'absint';
-				} elseif ( 'dropdown-pages' === $type ) {
+				} elseif ( 'dropdown-pages' === $type || 'media' === $type ) {
 					$sanitize = 'absint';
 				}
 				$wp->add_setting(
@@ -191,6 +245,21 @@ add_action(
 						'sanitize_callback' => $sanitize,
 					)
 				);
+				if ( 'media' === $type ) {
+					$wp->add_control(
+						new WP_Customize_Media_Control(
+							$wp,
+							'ees_' . $key,
+							array(
+								'label'       => $label,
+								'description' => __( 'Solo foto reali, non stock. Il testo alternativo si imposta nella Libreria media (se vuoto si usa la didascalia).', 'ees' ),
+								'section'     => $section_id,
+								'mime_type'   => 'image',
+							)
+						)
+					);
+					continue;
+				}
 				$wp->add_control(
 					'ees_' . $key,
 					array(

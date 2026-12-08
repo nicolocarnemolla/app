@@ -20,18 +20,39 @@
 	--c-white: #ffffff;
 	--c-ink: #1e1e1e;
 
-	--c-text: var(--c-white);
-	--c-text-2: rgba(255, 255, 255, 0.78);
-	--c-text-3: rgba(255, 255, 255, 0.62);
-	--c-line: rgba(138, 200, 248, 0.18);
-	--c-line-strong: rgba(138, 200, 248, 0.4);
-	--c-surface: rgba(138, 200, 248, 0.05);
-	--c-surface-2: rgba(138, 200, 248, 0.09);
-	--c-error-bg: rgba(138, 200, 248, 0.12);
+	/*
+	 * Tema chiaro (base del sito, come ees.it): fondo bianco e grigio chiaro,
+	 * testo #1e1e1e, accento blu. Le fasce scure (hero con la scheda, menu,
+	 * footer) usano .theme-dark, che ridefinisce gli stessi token.
+	 *
+	 * Contrasti (WCAG 2.1) sul tema chiaro:
+	 * - #1e1e1e su bianco 16.7:1, su --c-bg-2 15.2:1
+	 * - --c-text-2 #464a55 su bianco 8.9:1; --c-text-3 #5c6270 su --c-bg-2 5.6:1
+	 * - blu #0364fb su bianco 5.0:1, su --c-bg-2 4.6:1 (AA)
+	 */
+	--c-bg: #ffffff;
+	--c-bg-2: #f3f5f8;
+	--c-bg-a: rgba(255, 255, 255, 0.92);
+	--c-fg: var(--c-ink);
+	--c-text: var(--c-ink);
+	--c-text-2: #464a55;
+	--c-text-3: #5c6270;
+	--c-accent: var(--c-blue);
+	--c-on-accent: var(--c-white);
+	--c-btn-hover: var(--c-navy);
+	--c-btn-hover-fg: var(--c-white);
+	--c-line: rgba(0, 5, 95, 0.12);
+	--c-line-strong: rgba(0, 5, 95, 0.28);
+	--c-surface: rgba(0, 5, 95, 0.03);
+	--c-surface-2: rgba(0, 5, 95, 0.06);
+	--c-error-bg: #eaf2ff;
 
-	--shadow-1: 0 8px 24px rgba(3, 100, 251, 0.18);
-	--shadow-2: 0 18px 48px rgba(3, 100, 251, 0.28);
-	--shadow-glow: 0 0 0 1px rgba(138, 200, 248, 0.5), 0 0 24px rgba(138, 200, 248, 0.45);
+	--shadow-1: 0 8px 24px rgba(3, 100, 251, 0.14);
+	--shadow-2: 0 18px 48px rgba(3, 100, 251, 0.2);
+	--shadow-glow: 0 0 0 1px rgba(3, 100, 251, 0.45), 0 0 20px rgba(3, 100, 251, 0.3);
+
+	/* Griglia sottile di sfondo (SVG, non un gradiente). */
+	--grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M80 0H0V80' fill='none' stroke='%2300055f' stroke-opacity='.05'/%3E%3C/svg%3E");
 
 	--font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -66,8 +87,32 @@
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--dur: 0.25s;
 
-	/* Griglia sottile di sfondo (SVG, non un gradiente). */
+}
+
+/* Fasce scure: hero con la scheda, menu a schermo intero, footer. */
+.theme-dark {
+	--c-bg: var(--c-navy);
+	--c-bg-2: #030a6e;
+	--c-bg-a: rgba(0, 5, 95, 0.82);
+	--c-fg: var(--c-white);
+	--c-text: var(--c-white);
+	--c-text-2: rgba(255, 255, 255, 0.78);
+	--c-text-3: rgba(255, 255, 255, 0.64);
+	--c-accent: var(--c-sky);
+	--c-on-accent: var(--c-navy);
+	--c-btn-hover: var(--c-white);
+	--c-btn-hover-fg: var(--c-navy);
+	--c-line: rgba(138, 200, 248, 0.18);
+	--c-line-strong: rgba(138, 200, 248, 0.4);
+	--c-surface: rgba(138, 200, 248, 0.05);
+	--c-surface-2: rgba(138, 200, 248, 0.09);
+	--c-error-bg: rgba(138, 200, 248, 0.12);
+	--shadow-1: 0 8px 24px rgba(3, 100, 251, 0.18);
+	--shadow-2: 0 18px 48px rgba(3, 100, 251, 0.28);
+	--shadow-glow: 0 0 0 1px rgba(138, 200, 248, 0.5), 0 0 24px rgba(138, 200, 248, 0.45);
 	--grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M80 0H0V80' fill='none' stroke='%238ac8f8' stroke-opacity='.08'/%3E%3C/svg%3E");
+	background-color: var(--c-bg);
+	color: var(--c-text);
 }
 
 @media (max-width: 767px) {

@@ -10,6 +10,7 @@
     "zip": "node tools/make-zip.mjs"
   },
   "devDependencies": {
+    "@tracespace/core": "^5.0.0-alpha.0",
     "archiver": "^8.0.0",
     "sharp": "^0.35.6",
     "vite": "^6.4.6"

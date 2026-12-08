@@ -12,10 +12,8 @@ $ees_trust = array_filter( array_map( 'trim', explode( "\n", (string) ees_mod( '
 $ees_sec   = ees_mod( 'secondary_label' ) && ees_mod( 'secondary_file' );
 ?>
 
+<div class="pcb-stage theme-dark" data-pcb-stage>
 <section class="hero" aria-labelledby="hero-title" data-hero>
-	<div class="hero__scene" data-hero-scene data-enabled="<?php echo esc_attr( (int) ees_mod( 'hero_3d' ) ); ?>">
-		<?php get_template_part( 'template-parts/hero-fallback' ); ?>
-	</div>
 	<div class="container hero__inner">
 		<p class="eyebrow hero__eyebrow"><?php echo esc_html( ees_mod( 'hero_eyebrow' ) ); ?></p>
 		<h1 class="hero__title" id="hero-title"><?php echo esc_html( ees_mod( 'hero_title' ) ); ?></h1>
@@ -34,8 +32,12 @@ $ees_sec   = ees_mod( 'secondary_label' ) && ees_mod( 'secondary_file' );
 			</ul>
 		<?php endif; ?>
 	</div>
-	<a class="hero__scroll" href="#clienti"><span class="screen-reader-text"><?php esc_html_e( 'Vai ai clienti', 'ees' ); ?></span><span aria-hidden="true"></span></a>
+	<a class="hero__scroll" href="#dentro-la-scheda"><span class="screen-reader-text"><?php esc_html_e( 'Vai a: dentro la scheda', 'ees' ); ?></span><span aria-hidden="true"></span></a>
 </section>
+
+<?php get_template_part( 'template-parts/pcb-viewer' ); ?>
+<?php get_template_part( 'template-parts/stack-story' ); ?>
+</div>
 
 <section class="section section--light clients-band" id="clienti" aria-labelledby="clients-title">
 	<div class="container">
@@ -75,6 +77,20 @@ $ees_sec   = ees_mod( 'secondary_label' ) && ees_mod( 'secondary_file' );
 		<?php echo ees_render_stats(); // phpcs:ignore ?>
 	</div>
 </section>
+
+<?php $ees_people = ees_render_people(); ?>
+<?php if ( $ees_people ) : ?>
+<section class="section section--people" id="persone" aria-labelledby="people-title">
+	<div class="container">
+		<header class="section-head" data-reveal>
+			<p class="eyebrow"><?php echo esc_html( ees_mod( 'people_eyebrow' ) ); ?></p>
+			<h2 class="section-head__title" id="people-title"><?php echo esc_html( ees_mod( 'people_title' ) ); ?></h2>
+			<p class="section-head__text"><?php echo esc_html( ees_mod( 'people_text' ) ); ?></p>
+		</header>
+		<?php echo $ees_people; // phpcs:ignore WordPress.Security.EscapeOutput -- ees_render_people(). ?>
+	</div>
+</section>
+<?php endif; ?>
 
 <section class="section section--grid" id="qualita" aria-labelledby="quality-title">
 	<div class="container split">

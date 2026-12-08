@@ -131,8 +131,10 @@ function ees_dark_logo_id() {
  * @param string $context header|footer.
  */
 function ees_logo( $context = 'header' ) {
-	$dark  = ees_dark_logo_id();
-	$name  = get_bloginfo( 'name' );
+	// L'header è chiaro (come ees.it): logo blu senza piastrina. Il footer è scuro.
+	$on_dark = 'header' !== $context;
+	$dark    = $on_dark ? ees_dark_logo_id() : 0;
+	$name    = get_bloginfo( 'name' );
 	$label = sprintf( /* translators: %s: nome del sito */ __( '%s, torna alla home', 'ees' ), $name );
 
 	if ( $dark ) {
@@ -140,14 +142,14 @@ function ees_logo( $context = 'header' ) {
 		$cls = 'logo logo--dark';
 	} elseif ( has_custom_logo() ) {
 		$img = wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'medium', false, array( 'class' => 'logo__img', 'alt' => $name ) );
-		$cls = 'logo logo--plate';
+		$cls = $on_dark ? 'logo logo--plate' : 'logo';
 	} else {
 		$img = sprintf(
 			'<img class="logo__img" src="%s" width="346" height="108" alt="%s">',
 			esc_url( ees_img( 'brand/EES-logo-blu.png' ) ),
 			esc_attr( $name )
 		);
-		$cls = 'logo logo--plate';
+		$cls = $on_dark ? 'logo logo--plate' : 'logo';
 	}
 	printf(
 		'<a class="%1$s logo--%2$s" href="%3$s" aria-label="%4$s">%5$s</a>',

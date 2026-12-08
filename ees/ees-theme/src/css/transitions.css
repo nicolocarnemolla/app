@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Transizioni tra pagine (View Transitions cross-document, solo stessa origine).
+
+   Un sipario navy con il motivo del rame top (pattern.svg, blu tenue) scende
+   sulla pagina che esce e risale scoprendo quella nuova: 420 ms in tutto.
+   L'header resta fermo (ha un suo view-transition-name).
+
+   Non interferisce con: ancore nella stessa pagina (#contatto non è una
+   navigazione di documento), download (attributo download, nessuna navigazione),
+   PDF e link esterni (il documento di arrivo non aderisce: niente transizione),
+   focus e ripristino dello scroll (gestiti dal browser come sempre).
+   Con prefers-reduced-motion: semplice dissolvenza.
+   ========================================================================== */
+
+@view-transition {
+	navigation: auto;
+}
+
+.site-header {
+	view-transition-name: site-header;
+}
+
+::view-transition {
+	background: var(--c-navy) var(--pcb-pattern, none) center / 448px auto;
+}
+
+::view-transition-group(root) {
+	animation-duration: 420ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 210ms;
+	animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+	animation-fill-mode: both;
+	mix-blend-mode: normal;
+}
+
+/* scende: la pagina vecchia viene coperta dall'alto verso il basso */
+::view-transition-old(root) {
+	animation-name: ees-curtain-down;
+}
+
+/* risale: la pagina nuova riappare dal basso verso l'alto */
+::view-transition-new(root) {
+	animation-name: ees-curtain-up;
+	animation-delay: 210ms;
+}
+
+::view-transition-group(site-header) {
+	animation-duration: 0s;
+}
+
+@keyframes ees-curtain-down {
+	from {
+		clip-path: inset(0 0 0 0);
+	}
+	to {
+		clip-path: inset(100% 0 0 0);
+	}
+}
+
+@keyframes ees-curtain-up {
+	from {
+		clip-path: inset(100% 0 0 0);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition {
+		background: none;
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: 180ms linear both ees-fade;
+		animation-delay: 0s;
+	}
+
+	::view-transition-old(root) {
+		animation-direction: reverse;
+	}
+}
+
+@keyframes ees-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* Menu: stesso linguaggio. Il fondo ha il motivo del rame, l'apertura è il sipario che scende. */
+.menu-overlay__bg::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--pcb-pattern, none) center / 448px auto;
+	opacity: 0.35;
+	pointer-events: none;
+}

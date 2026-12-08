@@ -68,16 +68,7 @@ add_action(
 			'before_title'  => '<h2 class="widget__title">',
 			'after_title'   => '</h2>',
 		);
-		register_sidebar(
-			array_merge(
-				$common,
-				array(
-					'name'        => __( 'Footer — colonna extra', 'ees' ),
-					'id'          => 'footer-extra',
-					'description' => __( 'Widget mostrati nel footer, accanto ai recapiti.', 'ees' ),
-				)
-			)
-		);
+		// Prima la barra degli articoli: WordPress assegna i widget di default alla prima area.
 		register_sidebar(
 			array_merge(
 				$common,
@@ -85,6 +76,16 @@ add_action(
 					'name'        => __( 'Barra laterale articoli', 'ees' ),
 					'id'          => 'sidebar-posts',
 					'description' => __( 'Mostrata negli articoli e negli archivi.', 'ees' ),
+				)
+			)
+		);
+		register_sidebar(
+			array_merge(
+				$common,
+				array(
+					'name'        => __( 'Footer — colonna extra', 'ees' ),
+					'id'          => 'footer-extra',
+					'description' => __( 'Widget mostrati nel footer, accanto ai recapiti.', 'ees' ),
 				)
 			)
 		);

@@ -93,6 +93,7 @@ add_action(
 			}
 		}
 		echo '<style id="ees-fonts">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- CSS costruito sopra con URL escapati.
+		echo '<style id="ees-pattern">:root{--pcb-pattern:url(' . esc_url( EES_URI . '/assets/pcb/pattern.svg' ) . ')}</style>' . "\n";
 		echo '<meta name="theme-color" content="#00055f">' . "\n";
 	},
 	1

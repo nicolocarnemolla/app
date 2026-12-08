@@ -9,7 +9,7 @@ $ees_phone_href = preg_replace( '/[^0-9+]/', '', ees_mod( 'phone' ) );
 ?>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer theme-dark">
 	<div class="container site-footer__grid">
 		<div class="site-footer__brand">
 			<?php ees_logo( 'footer' ); ?>
@@ -64,6 +64,10 @@ $ees_phone_href = preg_replace( '/[^0-9+]/', '', ees_mod( 'phone' ) );
 			);
 			?>
 		</nav>
+		<?php $ees_credit = ees_pcb_credit(); ?>
+		<?php if ( $ees_credit ) : ?>
+			<p class="site-footer__credit"><?php echo wp_kses( $ees_credit, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ); ?></p>
+		<?php endif; ?>
 	</div>
 </footer>
 

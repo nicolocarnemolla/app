@@ -19,7 +19,7 @@ if ( $ees_heading && ! get_post_meta( $ees_post->ID, '_ees_eyebrow', true ) ) {
 	$ees_eyebrow = get_the_title();
 }
 ?>
-<section class="page-hero<?php echo $ees_has_img ? ' page-hero--media' : ''; ?>" aria-labelledby="page-title">
+<section class="page-hero theme-dark<?php echo $ees_has_img ? ' page-hero--media' : ''; ?>" aria-labelledby="page-title">
 	<svg class="page-hero__trace" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-circuit>
 		<path class="draw" d="M0 160H380L420 120H760L800 80H1200"/>
 		<circle cx="800" cy="80" r="6"/>

@@ -133,6 +133,88 @@ function ees_render_stats() {
 add_shortcode( 'ees_stats', 'ees_render_stats' );
 
 /**
+ * Testo alternativo delle foto di default (descrive la scena reale).
+ *
+ * @param int $i Numero della foto.
+ */
+function ees_people_default_alt( $i ) {
+	$alts = array(
+		1 => __( 'Operatore EES in camice antistatico davanti alla linea SMT', 'ees' ),
+		2 => __( 'Due tecnici EES alla postazione di ispezione con microscopio e monitor', 'ees' ),
+		3 => __( 'Operatore EES al terminale della SMT Linea 1', 'ees' ),
+	);
+	return $alts[ $i ] ?? '';
+}
+
+/**
+ * Foto reali delle persone EES (Customizer → Persone).
+ *
+ * Senza foto caricate la galleria non compare ai visitatori; chi può modificare
+ * il tema vede i riquadri segnaposto con lo scatto suggerito.
+ *
+ * @return string HTML, vuoto se non c'è nulla da mostrare.
+ */
+function ees_render_people() {
+	$editor = current_user_can( 'edit_theme_options' ) || is_customize_preview();
+	$items  = array();
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$id      = (int) ees_mod( "people{$i}_image" );
+		$caption = (string) ees_mod( "people{$i}_caption" );
+		$img     = '';
+		if ( $id ) {
+			$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+			$img = wp_get_attachment_image(
+				$id,
+				1 === $i ? 'large' : 'medium_large',
+				false,
+				array(
+					'class'   => 'people__img',
+					'alt'     => '' !== $alt ? $alt : $caption,
+					'loading' => 'lazy',
+					'sizes'   => 1 === $i ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, 100vw',
+				)
+			);
+		}
+		// Senza foto caricata: foto reale di default dal sito ees.it (assets/img/people).
+		$default = "people/people-{$i}.webp";
+		if ( ! $img && is_readable( EES_DIR . '/assets/img/' . $default ) ) {
+			$size = 1 === $i ? array( 582, 776 ) : array( 548, 364 );
+			$img  = sprintf(
+				'<img class="people__img" src="%1$s" width="%2$d" height="%3$d" alt="%4$s" loading="lazy" decoding="async">',
+				esc_url( ees_img( $default ) ),
+				$size[0],
+				$size[1],
+				esc_attr( ees_people_default_alt( $i ) )
+			);
+		}
+		if ( $img || $editor ) {
+			$items[] = array( $img, $caption );
+		}
+	}
+	$real = array_filter( $items, static fn( $it ) => '' !== $it[0] );
+	if ( ! $real && ! $editor ) {
+		return '';
+	}
+	ob_start();
+	echo '<div class="people" data-reveal>';
+	foreach ( $items as $n => list( $img, $caption ) ) {
+		echo '<figure class="people__item people__item--' . (int) ( $n + 1 ) . '">';
+		if ( $img ) {
+			echo $img; // phpcs:ignore WordPress.Security.EscapeOutput -- wp_get_attachment_image.
+		} else {
+			echo '<div class="people__placeholder"><span>' . esc_html__( '[DA COMPLETARE: foto reale]', 'ees' ) . '</span><small>' . esc_html__( 'Visibile solo a chi modifica il sito. Carica la foto in Personalizza → EES → Persone.', 'ees' ) . '</small></div>';
+		}
+		if ( $caption ) {
+			echo '<figcaption class="people__caption">' . esc_html( $caption ) . '</figcaption>';
+		}
+		echo '</figure>';
+	}
+	echo '</div>';
+	return ob_get_clean();
+}
+add_shortcode( 'ees_people', 'ees_render_people' );
+
+/**
  * Timeline del flusso (tracciabilità).
  */
 function ees_render_timeline() {

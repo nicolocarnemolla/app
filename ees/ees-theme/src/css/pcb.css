@@ -1,0 +1,623 @@
+/* ==========================================================================
+   Scheda reale (viewer CAM) e stack esploso della home.
+
+   Colori dei layer, uguali in WebGL, nello stack SVG e in legenda:
+   rame top blu, rame bottom azzurro 35%, serigrafia bianca, solder mask
+   azzurro traslucido (navy chiaro su fondo navy), forature anelli azzurri,
+   contorno azzurro, componenti navy con spigoli azzurri.
+   ========================================================================== */
+
+.pcb-stage {
+	position: relative;
+}
+
+.pcb-viewer {
+	--explode: 0;
+	position: relative;
+	margin: calc(var(--sp-5) * -1) var(--gutter) 0;
+}
+
+.pcb-viewer__figure {
+	position: relative;
+	margin: 0;
+}
+
+.pcb-viewer__stage {
+	position: relative;
+	aspect-ratio: var(--ar, 2);
+}
+
+.pcb-viewer__poster,
+.pcb-stack__layer img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.pcb-viewer__poster {
+	position: absolute;
+	inset: 0;
+	transition: opacity 1s var(--ease);
+}
+
+.pcb-viewer.is-stack .pcb-viewer__poster,
+.pcb-viewer.is-3d .pcb-viewer__poster {
+	opacity: 0;
+}
+
+.pcb-stack {
+	position: absolute;
+	inset: 0;
+}
+
+.pcb-stack[hidden] {
+	display: none;
+}
+
+.pcb-stack__layer {
+	position: absolute;
+	inset: 0;
+	transition: opacity 0.4s var(--ease);
+}
+
+.pcb-stack__layer.is-off {
+	opacity: 0;
+	visibility: hidden;
+}
+
+.pcb-viewer__canvas,
+.pcb-viewer__rulers,
+.pcb-labels {
+	display: none;
+}
+
+/* HUD: nome della scheda, coordinate del cursore, componente sotto il cursore */
+.pcb-viewer__caption {
+	margin-top: var(--sp-3);
+}
+
+.pcb-hud {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px var(--sp-4);
+	font-size: var(--fs-xs);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+	color: var(--c-text-3);
+}
+
+.pcb-hud__name {
+	color: var(--c-text-2);
+	font-weight: 600;
+}
+
+.pcb-hud__coords,
+.pcb-hud__pick {
+	display: none;
+}
+
+.pcb-hud b {
+	display: inline-block;
+	min-width: 5.2ch;
+	font-weight: 600;
+	text-align: right;
+	color: var(--c-sky);
+}
+
+/* ---------- legenda */
+
+.pcb-legend {
+	position: relative;
+	margin-top: var(--sp-3);
+}
+
+.pcb-legend__toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sp-2);
+	min-height: var(--touch);
+	padding: 0 var(--sp-4);
+	border: 1px solid var(--c-line-strong);
+	border-radius: 999px;
+	background: var(--c-navy);
+	color: var(--c-white);
+	font: 600 var(--fs-sm) / 1 var(--font);
+	cursor: pointer;
+}
+
+.pcb-legend__toggle::after {
+	content: '';
+	width: 8px;
+	height: 8px;
+	margin-left: 2px;
+	border-right: 2px solid var(--c-sky);
+	border-bottom: 2px solid var(--c-sky);
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform var(--dur) var(--ease);
+}
+
+.pcb-legend.is-open .pcb-legend__toggle::after {
+	transform: translateY(2px) rotate(-135deg);
+}
+
+.pcb-legend__count {
+	font-variant-numeric: tabular-nums;
+	color: var(--c-sky);
+}
+
+.pcb-legend__list {
+	display: none;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pcb-legend.is-open .pcb-legend__list {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% + 8px);
+	z-index: 5;
+	display: grid;
+	min-width: 220px;
+	padding: var(--sp-2);
+	border: 1px solid var(--c-line-strong);
+	border-radius: var(--radius);
+	background: var(--c-navy);
+	box-shadow: var(--shadow-2);
+}
+
+.pcb-legend__btn {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: var(--touch);
+	padding: 0 var(--sp-3);
+	border: 1px solid transparent;
+	border-radius: var(--radius-s);
+	background: none;
+	color: var(--c-white);
+	font: 500 var(--fs-sm) / 1.2 var(--font);
+	text-align: left;
+	cursor: pointer;
+	transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.pcb-legend__btn:hover {
+	background: var(--c-surface-2);
+}
+
+.pcb-legend__btn[aria-pressed='false'] {
+	color: var(--c-text-3);
+	text-decoration: line-through;
+	text-decoration-color: var(--c-line-strong);
+}
+
+.pcb-legend__btn[aria-pressed='false'] .pcb-swatch {
+	opacity: 0.3;
+}
+
+/* ---------- campioni colore (legenda e step) */
+
+.pcb-swatch {
+	flex: none;
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	border: 1px solid transparent;
+}
+
+.pcb-swatch--components {
+	background: var(--c-navy);
+	border-color: var(--c-sky);
+	box-shadow: inset 0 -4px 0 #03167b;
+}
+
+.pcb-swatch--silk {
+	background: var(--c-white);
+}
+
+.pcb-swatch--mask {
+	background: rgba(138, 200, 248, 0.35);
+	border-color: rgba(138, 200, 248, 0.6);
+}
+
+.pcb-swatch--fcu {
+	background: var(--c-blue);
+}
+
+.pcb-swatch--drill {
+	border: 3px solid var(--c-sky);
+	border-radius: 50%;
+	background: var(--c-navy);
+}
+
+.pcb-swatch--core {
+	background: var(--c-navy);
+	border-color: var(--c-sky);
+}
+
+.pcb-swatch--bcu {
+	background: rgba(138, 200, 248, 0.35);
+}
+
+/* ---------- stack esploso: testi */
+
+.stack-story {
+	padding-top: var(--sp-8);
+}
+
+.stack-steps {
+	display: grid;
+	gap: var(--sp-8);
+	margin: var(--sp-7) 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: none;
+}
+
+.stack-step__layer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-bottom: var(--sp-3);
+	font-size: var(--fs-sm);
+	font-weight: 600;
+	color: var(--c-white);
+}
+
+.stack-step__num {
+	font-variant-numeric: tabular-nums;
+	color: var(--c-sky);
+}
+
+.stack-step__note {
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: var(--c-text-3);
+}
+
+.stack-step__title {
+	margin-bottom: var(--sp-3);
+	font-size: var(--fs-h3);
+}
+
+.stack-step__text {
+	max-width: 52ch;
+	margin-bottom: var(--sp-4);
+	color: var(--c-text-2);
+}
+
+.stack-step__figure {
+	margin-top: var(--sp-5);
+	padding: var(--sp-4);
+	border: 1px solid var(--c-line);
+	border-radius: var(--radius);
+	background: var(--c-surface) var(--grid);
+	background-size: auto, 20px 20px;
+}
+
+.stack-step__figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* ==========================================================================
+   Desktop: viewer sticky nella colonna destra (da 52%), accanto a hero e step
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+	.pcb-viewer {
+		position: absolute;
+		inset: 0 0 0 52%;
+		z-index: 2;
+		margin: 0;
+		pointer-events: none;
+	}
+
+	.pcb-viewer__sticky {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		height: 100svh;
+	}
+
+	.pcb-viewer__figure {
+		position: absolute;
+		inset: 0;
+	}
+
+	.pcb-viewer__stage {
+		position: absolute;
+		top: 50%;
+		left: 8%;
+		right: 6%;
+		perspective: 1800px;
+		transform: translateY(-46%);
+		transition: left 0.8s var(--ease), right 0.8s var(--ease);
+	}
+
+	/* stessa inclinazione iniziale della scena 3D: il passaggio è una dissolvenza */
+	.pcb-viewer__poster {
+		transform: rotateX(30deg) rotateZ(-10deg) scale(0.92);
+	}
+
+	.pcb-stack {
+		transform-style: preserve-3d;
+		transform: translateY(calc(var(--explode) * 14%)) rotateX(calc(30deg + var(--explode) * 22deg)) rotateZ(-10deg) scale(calc(0.92 - var(--explode) * 0.2));
+	}
+
+	.pcb-stack__layer {
+		transform: translateZ(calc(var(--i) * 0.6px + var(--explode) * var(--i) * 52px));
+	}
+
+	.pcb-stack__layer.is-dim {
+		opacity: 0.25;
+	}
+
+	.pcb-viewer.is-stack.is-story .pcb-viewer__stage {
+		left: 34%;
+		right: 2%;
+	}
+
+	.pcb-viewer__canvas {
+		position: absolute;
+		inset: 0;
+		display: block;
+		opacity: 0;
+		pointer-events: auto;
+		transition: opacity 1.2s var(--ease);
+	}
+
+	.pcb-viewer.is-3d .pcb-viewer__canvas {
+		opacity: 1;
+	}
+
+	.pcb-viewer__canvas canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* quote dei righelli ed etichette dei layer: posizionate dal viewer */
+	.pcb-viewer.is-3d .pcb-viewer__rulers,
+	.pcb-viewer.is-3d .pcb-labels {
+		position: absolute;
+		inset: 0;
+		display: block;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		pointer-events: none;
+	}
+
+	.pcb-ruler {
+		position: absolute;
+		top: 0;
+		left: 0;
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		color: var(--c-sky);
+		translate: -50% -50%;
+		white-space: nowrap;
+	}
+
+	.pcb-labels__item {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 0;
+		height: 0;
+		opacity: 0;
+	}
+
+	.pcb-labels__item[hidden] {
+		display: none;
+	}
+
+	.pcb-labels__tag {
+		position: absolute;
+		right: 10px;
+		bottom: -8px;
+		display: grid;
+		justify-items: end;
+		gap: 0;
+		padding: 2px 10px 2px 0;
+		line-height: 1.2;
+		border-right: 2px solid var(--c-line-strong);
+		white-space: nowrap;
+		text-align: right;
+		transition: border-color var(--dur) var(--ease);
+	}
+
+	.pcb-labels__tag::after {
+		content: '';
+		position: absolute;
+		right: -12px;
+		bottom: 2px;
+		width: 10px;
+		height: 1px;
+		background: var(--c-line-strong);
+	}
+
+	.pcb-labels__name {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		color: var(--c-text-2);
+	}
+
+	.pcb-labels__note {
+		font-size: var(--fs-xs);
+		font-variant-numeric: tabular-nums;
+		color: var(--c-text-3);
+	}
+
+	.pcb-labels__item.is-active .pcb-labels__tag {
+		border-color: var(--c-sky);
+	}
+
+	.pcb-labels__item.is-active .pcb-labels__name {
+		color: var(--c-white);
+	}
+
+	.pcb-labels__item.is-active .pcb-labels__note {
+		color: var(--c-sky);
+	}
+
+	/* stack SVG: etichette in colonna a sinistra, compaiono in dissolvenza */
+	.pcb-viewer.is-stack .pcb-labels {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		display: grid;
+		gap: var(--sp-3);
+		width: 30%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		transform: translateY(-50%);
+		opacity: 0;
+		transition: opacity 0.6s var(--ease);
+	}
+
+	.pcb-viewer.is-stack.is-story .pcb-labels {
+		opacity: 1;
+	}
+
+	.pcb-viewer.is-stack .pcb-labels__tag {
+		display: grid;
+		gap: 2px;
+		padding: 4px 0 4px 12px;
+		border-left: 2px solid var(--c-line);
+	}
+
+	.pcb-viewer.is-stack .pcb-labels__name {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		color: var(--c-text-2);
+	}
+
+	.pcb-viewer.is-stack .pcb-labels__note {
+		font-size: var(--fs-xs);
+		font-variant-numeric: tabular-nums;
+		color: var(--c-text-3);
+	}
+
+	.pcb-viewer.is-stack .pcb-labels__item.is-active .pcb-labels__tag {
+		border-color: var(--c-sky);
+	}
+
+	.pcb-viewer.is-stack .pcb-labels__item.is-active .pcb-labels__name {
+		color: var(--c-white);
+	}
+
+	/* HUD in alto, sotto l'header, come la barra di stato di un viewer CAM */
+	.pcb-viewer__caption {
+		position: absolute;
+		top: calc(var(--header-h) + var(--sp-4));
+		left: 8%;
+		right: var(--gutter);
+		margin: 0;
+	}
+
+	.pcb-viewer.is-3d .pcb-hud__coords,
+	.pcb-viewer.is-3d .pcb-hud__pick {
+		display: inline;
+	}
+
+	.pcb-hud__pick {
+		color: var(--c-white);
+	}
+
+	/* legenda sempre aperta, in basso */
+	.pcb-legend {
+		position: absolute;
+		left: 8%;
+		right: var(--gutter);
+		bottom: var(--sp-5);
+		margin: 0;
+		pointer-events: auto;
+	}
+
+	.pcb-legend__toggle {
+		display: none;
+	}
+
+	.pcb-legend__list,
+	.pcb-legend.is-open .pcb-legend__list {
+		position: static;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.pcb-legend__btn {
+		width: auto;
+		padding: 0 14px 0 12px;
+		border-color: var(--c-line);
+		border-radius: 999px;
+		background: rgba(0, 5, 95, 0.82);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+	}
+
+	.pcb-legend__btn:hover {
+		border-color: var(--c-line-strong);
+		background: var(--c-navy);
+	}
+
+	/* testi dello stack: colonna sinistra, uno step per schermata */
+	.stack-story__head,
+	.stack-step {
+		max-width: min(44vw, 600px);
+	}
+
+	.stack-steps {
+		gap: 0;
+		margin-top: var(--sp-6);
+	}
+
+	.stack-step {
+		display: flex;
+		align-items: center;
+		min-height: 76vh;
+		min-height: 76svh;
+	}
+
+	.stack-step__figure {
+		display: none;
+	}
+
+	.stack-step__num {
+		display: inline-grid;
+		place-items: center;
+		min-width: 34px;
+		height: 26px;
+		border: 1px solid var(--c-line-strong);
+		border-radius: 4px;
+		transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+	}
+
+	.stack-step.is-active .stack-step__num {
+		border-color: var(--c-sky);
+		background: var(--c-sky);
+		color: var(--c-navy);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pcb-viewer__stage,
+	.pcb-stack__layer,
+	.pcb-viewer__poster {
+		transition: opacity 0.3s linear;
+	}
+}

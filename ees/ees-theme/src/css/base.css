@@ -16,7 +16,7 @@ html {
 
 body {
 	margin: 0;
-	background: var(--c-navy) var(--grid);
+	background: var(--c-bg) var(--grid);
 	color: var(--c-text);
 	font-family: var(--font);
 	font-size: var(--fs-base);
@@ -75,19 +75,19 @@ p {
 }
 
 a {
-	color: var(--c-sky);
+	color: var(--c-accent);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
 	transition: color var(--dur) var(--ease);
 }
 
 a:hover {
-	color: var(--c-white);
+	color: var(--c-fg);
 }
 
 strong {
 	font-weight: 600;
-	color: var(--c-white);
+	color: var(--c-fg);
 }
 
 ul,
@@ -113,7 +113,7 @@ hr {
 }
 
 :focus-visible {
-	outline: 2px solid var(--c-sky);
+	outline: 2px solid var(--c-accent);
 	outline-offset: 3px;
 	border-radius: var(--radius-s);
 }
@@ -124,8 +124,8 @@ hr {
 }
 
 ::selection {
-	background: var(--c-sky);
-	color: var(--c-navy);
+	background: var(--c-accent);
+	color: var(--c-on-accent);
 }
 
 .container {
@@ -174,7 +174,7 @@ hr {
 	font-weight: 600;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: var(--c-sky);
+	color: var(--c-accent);
 }
 
 .eyebrow::before {
@@ -202,7 +202,7 @@ hr {
 	min-height: var(--touch);
 	font-weight: 600;
 	text-decoration: none;
-	color: var(--c-sky);
+	color: var(--c-accent);
 }
 
 .link-arrow .icon {

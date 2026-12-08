@@ -1,0 +1,18 @@
+Scheda mostrata nell'hero del tema EES
+
+Progetto: Notecarrier-CX v1.7 (Scheda MCU STM32L433 con socket M.2, 4 layer)
+Fonte:    https://github.com/blues/note-hardware (commit 89e497968e3f1908b7886afa43ca04dd5a1649ca)
+Licenza:  MIT, testo completo in LICENSE-MIT.txt
+Copyright (c) 2019 Blues Inc
+
+Modificato il 2026-12-08 da EES - Electronic Engineering Service:
+- letti dall'ODB++ stackup, contorno, package, componenti (con altezza) e forature;
+- convertiti in texture e SVG i layer rame, serigrafia top e solder mask dei Gerber;
+- ricolorati i layer nei colori del brand EES;
+- tolti il marchio e il nome del prodotto dalla serigrafia top; la serigrafia
+  bottom non è usata;
+- i componenti sono volumi semplici (contorno del package estruso per l'altezza),
+  non i modelli 3D originali.
+
+Il progetto è usato solo come illustrazione tecnica; EES non è affiliata con il
+produttore e non ne usa il marchio.

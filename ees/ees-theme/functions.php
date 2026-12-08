@@ -15,6 +15,7 @@ $ees_includes = array(
 	'inc/helpers.php',
 	'inc/setup.php',
 	'inc/assets.php',
+	'inc/pcb.php',
 	'inc/customizer.php',
 	'inc/post-types.php',
 	'inc/class-ees-circuit-walker.php',

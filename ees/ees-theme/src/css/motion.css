@@ -56,10 +56,6 @@
 		animation: none;
 		stroke-dasharray: none;
 	}
-
-	.hero__fallback {
-		transform: perspective(1200px) rotateX(48deg) rotateZ(-32deg);
-	}
 }
 
 html.js:not(.reduced-motion) {
