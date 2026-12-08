@@ -128,4 +128,9 @@ Pipeline consigliata, da eseguire in build e non nel browser. Lo script va in `e
 
 - Elenco di cosa è placeholder, cosa è estratto e quali scelte UX vanno validate con utenti reali.
 - Le scelte principali motivate in breve.
-- Screenshot e zip inviati.
+- **Lo zip installabile del tema va consegnato a me**:
+  - genera `ees-theme.zip` (installabile da Bacheca → Aspetto → Temi → Aggiungi → Carica tema);
+  - verificalo installandolo da zero in un WordPress pulito;
+  - **mandamelo come file in chat**;
+  - committalo anche in `ees/release/ees-theme.zip`, così posso scaricarlo da GitHub (`ees/dist/` è in `.gitignore`).
+- Manda anche gli screenshot.
