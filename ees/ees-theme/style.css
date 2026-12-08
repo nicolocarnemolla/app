@@ -1,0 +1,17 @@
+/*
+Theme Name: EES Hi-Rel
+Theme URI: https://ees.it
+Author: EES - Electronic Engineering Service
+Description: Tema custom per EES SpA (Genova, dal 1987): PCBA ad alta affidabilità. Hero 3D procedurale (Three.js), menu a mappa di circuito, animazioni GSAP, form preventivo integrato. Orientato alla conversione B2B.
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 6.9
+Requires PHP: 8.0
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: ees
+Domain Path: /languages
+Tags: custom-menu, custom-logo, featured-images, translation-ready, accessibility-ready, block-styles
+*/
+
+/* Gli stili del tema sono in assets/build/main.css (sorgente: src/css). */

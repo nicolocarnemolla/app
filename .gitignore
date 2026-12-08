@@ -9,3 +9,8 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 .env
+
+# EES theme
+ees/ees-theme/node_modules/
+ees/dist/
+wpcli.log

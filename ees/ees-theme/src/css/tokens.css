@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Token del brand EES
+   Colori: blu #0364fb, navy #00055f, azzurro #8ac8f8, bianco, testo #1e1e1e.
+   Niente gradienti, niente colori caldi, ombre solo in tinte di blu.
+
+   Contrasti verificati (WCAG 2.1):
+   - bianco su navy            17.7 : 1  AAA
+   - bianco 78% su navy        ~9.9 : 1  AAA  (testo secondario)
+   - azzurro su navy            9.8 : 1  AAA  (accenti, focus)
+   - bianco su blu              5.0 : 1  AA   (bottone primario)
+   - blu su bianco              5.0 : 1  AA   (link su sezioni chiare)
+   - testo #1e1e1e su bianco   16.7 : 1  AAA
+   - blu su navy                3.6 : 1  solo elementi grafici/UI, mai testo
+   ========================================================================== */
+
+:root {
+	--c-blue: #0364fb;
+	--c-navy: #00055f;
+	--c-sky: #8ac8f8;
+	--c-white: #ffffff;
+	--c-ink: #1e1e1e;
+
+	--c-text: var(--c-white);
+	--c-text-2: rgba(255, 255, 255, 0.78);
+	--c-text-3: rgba(255, 255, 255, 0.62);
+	--c-line: rgba(138, 200, 248, 0.18);
+	--c-line-strong: rgba(138, 200, 248, 0.4);
+	--c-surface: rgba(138, 200, 248, 0.05);
+	--c-surface-2: rgba(138, 200, 248, 0.09);
+	--c-error-bg: rgba(138, 200, 248, 0.12);
+
+	--shadow-1: 0 8px 24px rgba(3, 100, 251, 0.18);
+	--shadow-2: 0 18px 48px rgba(3, 100, 251, 0.28);
+	--shadow-glow: 0 0 0 1px rgba(138, 200, 248, 0.5), 0 0 24px rgba(138, 200, 248, 0.45);
+
+	--font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+	--fs-xs: 0.8125rem;
+	--fs-sm: 0.9375rem;
+	--fs-base: 1.0625rem;
+	--fs-lg: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+	--fs-h4: clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem);
+	--fs-h3: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+	--fs-h2: clamp(1.875rem, 1.35rem + 2vw, 3.25rem);
+	--fs-h1: clamp(2.375rem, 1.5rem + 3.6vw, 4.75rem);
+
+	--sp-1: 0.25rem;
+	--sp-2: 0.5rem;
+	--sp-3: 0.75rem;
+	--sp-4: 1rem;
+	--sp-5: 1.5rem;
+	--sp-6: 2rem;
+	--sp-7: 3rem;
+	--sp-8: 4rem;
+	--sp-9: clamp(4rem, 3rem + 5vw, 8rem);
+
+	--radius-s: 4px;
+	--radius: 8px;
+	--radius-l: 14px;
+
+	--container: 1240px;
+	--gutter: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
+	--header-h: 76px;
+	--touch: 44px;
+
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur: 0.25s;
+
+	/* Griglia sottile di sfondo (SVG, non un gradiente). */
+	--grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M80 0H0V80' fill='none' stroke='%238ac8f8' stroke-opacity='.08'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 767px) {
+	:root {
+		--header-h: 64px;
+	}
+}

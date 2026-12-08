@@ -1,0 +1,34 @@
+/* Stili dell'editor: font e palette del brand per un'anteprima fedele. */
+@import './tokens.css';
+
+.editor-styles-wrapper {
+	font-family: var(--font);
+	color: var(--c-ink);
+}
+
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3 {
+	font-family: var(--font);
+	letter-spacing: -0.02em;
+	color: var(--c-navy);
+}
+
+.editor-styles-wrapper .ees-lead {
+	font-size: 1.25rem;
+}
+
+.editor-styles-wrapper .ees-section {
+	border-top: 1px dashed var(--c-sky);
+	padding-top: 1rem;
+}
+
+.editor-styles-wrapper .ees-card {
+	padding: 1rem;
+	border: 1px solid var(--c-sky);
+	border-radius: 8px;
+}
+
+@font-face { font-family: 'Onest'; font-weight: 400; font-display: swap; src: url('../fonts/onest-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 600; font-display: swap; src: url('../fonts/onest-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 700; font-display: swap; src: url('../fonts/onest-latin-700-normal.woff2') format('woff2'); }
