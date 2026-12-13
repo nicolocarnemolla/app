@@ -1,0 +1,68 @@
+{
+ "layers": [
+  {
+   "path": "weapon/ranged/bow/normal/universal/background",
+   "only": [
+    "shoot",
+    "hurt"
+   ]
+  },
+  {
+   "path": "weapon/ranged/bow/normal/universal/background",
+   "only": [
+    "walk"
+   ],
+   "source_anim": "shoot",
+   "frame": 0
+  },
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    130,
+    170,
+    100
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    75,
+    65,
+    55
+   ]
+  },
+  {
+   "path": "torso/chainmail/male",
+   "multiply": [
+    160,
+    160,
+    170
+   ]
+  },
+  {
+   "path": "head/heads/orc/male"
+  },
+  {
+   "path": "weapon/ranged/bow/normal/universal/foreground",
+   "only": [
+    "shoot",
+    "hurt"
+   ]
+  },
+  {
+   "path": "weapon/ranged/bow/normal/universal/foreground",
+   "only": [
+    "walk"
+   ],
+   "source_anim": "shoot",
+   "frame": 0
+  },
+  {
+   "path": "weapon/ranged/bow/arrow",
+   "file": "{anim}/arrow.png",
+   "only": [
+    "shoot"
+   ]
+  }
+ ]
+}

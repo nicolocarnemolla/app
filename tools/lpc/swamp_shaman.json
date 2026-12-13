@@ -1,0 +1,71 @@
+{
+ "layers": [
+  {
+   "path": "cape/tattered/bg",
+   "multiply": [
+    70,
+    100,
+    60
+   ]
+  },
+  {
+   "path": "weapon/magic/gnarled/universal/background",
+   "file": "{anim}/gnarled.png",
+   "only": [
+    "walk",
+    "hurt"
+   ]
+  },
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    120,
+    170,
+    110
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    60,
+    80,
+    50
+   ]
+  },
+  {
+   "path": "torso/clothes/longsleeve/longsleeve/male",
+   "multiply": [
+    80,
+    110,
+    60
+   ]
+  },
+  {
+   "path": "legs/skirts/plain/male",
+   "multiply": [
+    80,
+    110,
+    60
+   ]
+  },
+  {
+   "path": "head/heads/lizard/female"
+  },
+  {
+   "path": "cape/tattered/fg",
+   "multiply": [
+    70,
+    100,
+    60
+   ]
+  },
+  {
+   "path": "weapon/magic/gnarled/universal/foreground",
+   "file": "{anim}/gnarled.png",
+   "only": [
+    "walk",
+    "hurt"
+   ]
+  }
+ ]
+}

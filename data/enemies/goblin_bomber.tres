@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_bomber_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Goblin bombarolo"
+visual = ExtResource("2_ext")
+currency_reward = 1
+max_health = 2
+stun_time = 0.15
+hit_interrupts_attack = false
+move_speed = 92.0
+wander_speed = 40.0
+behavior = 3
+area_radius = 44.0
+attack_range = 30.0
+attack_damage = 2
+windup_time = 0.75
+windup_backstep_speed = 0.0
+windup_blink_rate = 18.0
+lunge_time = 0.1
+attack_knockback = 240.0
+telegraph_color = Color(1, 0.45, 0.1, 0.5)
+attack_animation = &"thrust"
+windup_frame = 1

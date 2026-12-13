@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/encounter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/encounter_wave.gd" id="2_wave"]
+[ext_resource type="Script" path="res://core/resources/encounter_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://entities/enemies/OrcCrossbow.tscn" id="e_orc_crossbow"]
+[ext_resource type="PackedScene" path="res://entities/enemies/OrcWarrior.tscn" id="e_orc_warrior"]
+
+[sub_resource type="Resource" id="W0_0"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_orc_warrior")
+count = 2
+
+[sub_resource type="Resource" id="W0_1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_orc_crossbow")
+count = 1
+
+[sub_resource type="Resource" id="Wave0"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W0_0"), SubResource("W0_1")])
+
+[sub_resource type="Resource" id="W1_0"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_orc_warrior")
+count = 2
+
+[sub_resource type="Resource" id="W1_1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_orc_crossbow")
+count = 2
+
+[sub_resource type="Resource" id="Wave1"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W1_0"), SubResource("W1_1")])
+
+[resource]
+script = ExtResource("1_script")
+id = &"mines_guarnigione"
+min_depth = 2
+max_depth = 3
+weight = 1.0
+waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1")])

@@ -1,0 +1,68 @@
+{
+ "layers": [
+  {
+   "path": "cape/solid/bg",
+   "multiply": [
+    60,
+    30,
+    90
+   ]
+  },
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    210,
+    200,
+    210
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    40,
+    30,
+    50
+   ]
+  },
+  {
+   "path": "torso/clothes/longsleeve/longsleeve/male",
+   "multiply": [
+    60,
+    35,
+    90
+   ]
+  },
+  {
+   "path": "legs/skirts/plain/male",
+   "multiply": [
+    60,
+    35,
+    90
+   ]
+  },
+  {
+   "path": "head/heads/human/male_gaunt",
+   "multiply": [
+    210,
+    200,
+    210
+   ]
+  },
+  {
+   "path": "hat/cloth/hood/adult",
+   "multiply": [
+    70,
+    35,
+    100
+   ]
+  },
+  {
+   "path": "cape/solid/fg",
+   "multiply": [
+    60,
+    30,
+    90
+   ]
+  }
+ ]
+}

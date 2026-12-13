@@ -1,0 +1,31 @@
+{
+ "layers": [
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    175,
+    140,
+    120
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    100,
+    75,
+    50
+   ]
+  },
+  {
+   "path": "torso/armour/leather/male",
+   "multiply": [
+    120,
+    85,
+    55
+   ]
+  },
+  {
+   "path": "head/heads/boarman/adult"
+  }
+ ]
+}

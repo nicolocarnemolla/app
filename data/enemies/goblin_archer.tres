@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_archer_visual.tres" id="2_ext"]
+[ext_resource type="Resource" path="res://data/projectiles/arrow.tres" id="3_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Goblin arciere"
+visual = ExtResource("2_ext")
+currency_reward = 1
+max_health = 3
+move_speed = 56.0
+engage_radius = 260.0
+disengage_radius = 340.0
+behavior = 1
+preferred_distance = 150.0
+retreat_distance = 95.0
+strafe_speed = 26.0
+projectile = ExtResource("3_ext")
+projectile_count = 1
+projectile_origin_height = 22.0
+attack_range = 230.0
+windup_time = 0.55
+windup_backstep_speed = 0.0
+lunge_time = 0.25
+recover_time = 0.45
+attack_cooldown = 1.2
+attack_animation = &"shoot"
+windup_frame = 6
+telegraph_line = true
+telegraph_width = 6.0
+telegraph_color = Color(1, 0.3, 0.2, 0.5)

@@ -15,12 +15,6 @@
 [ext_resource type="Resource" path="res://data/rooms/tesoro.tres" id="t_tesoro"]
 [ext_resource type="Resource" path="res://data/rooms/falo.tres" id="t_falo"]
 [ext_resource type="Resource" path="res://data/rooms/trono.tres" id="t_trono"]
-[ext_resource type="Resource" path="res://data/encounters/ossa.tres" id="e_ossa"]
-[ext_resource type="Resource" path="res://data/encounters/arcieri.tres" id="e_arcieri"]
-[ext_resource type="Resource" path="res://data/encounters/zombie.tres" id="e_zombie"]
-[ext_resource type="Resource" path="res://data/encounters/spettri.tres" id="e_spettri"]
-[ext_resource type="Resource" path="res://data/encounters/negromante.tres" id="e_negromante"]
-[ext_resource type="Resource" path="res://data/encounters/orda.tres" id="e_orda"]
 [ext_resource type="Resource" path="res://data/upgrades/lama_affilata.tres" id="u_lama_affilata"]
 [ext_resource type="Resource" path="res://data/upgrades/colpo_poderoso.tres" id="u_colpo_poderoso"]
 [ext_resource type="Resource" path="res://data/upgrades/passo_vento.tres" id="u_passo_vento"]
@@ -32,6 +26,12 @@
 [ext_resource type="Resource" path="res://data/upgrades/mira_infallibile.tres" id="u_mira_infallibile"]
 [ext_resource type="Resource" path="res://data/upgrades/colpo_trapassante.tres" id="u_colpo_trapassante"]
 [ext_resource type="Resource" path="res://data/upgrades/doppia_corda.tres" id="u_doppia_corda"]
+[ext_resource type="Resource" path="res://data/encounters/mines_pattuglia.tres" id="e_mines_pattuglia"]
+[ext_resource type="Resource" path="res://data/encounters/mines_balestre.tres" id="e_mines_balestre"]
+[ext_resource type="Resource" path="res://data/encounters/mines_bombaroli.tres" id="e_mines_bombaroli"]
+[ext_resource type="Resource" path="res://data/encounters/mines_troll.tres" id="e_mines_troll"]
+[ext_resource type="Resource" path="res://data/encounters/mines_guarnigione.tres" id="e_mines_guarnigione"]
+[ext_resource type="Resource" path="res://data/encounters/mines_forgia.tres" id="e_mines_forgia"]
 
 [resource]
 script = ExtResource("1_script")
@@ -41,6 +41,6 @@ depth = 6
 victory_title = "La Forgia si è spenta"
 tile_theme = ExtResource("6_tiles")
 templates = Array[ExtResource("2_t")]([ExtResource("t_arena"), ExtResource("t_colonnato"), ExtResource("t_croce"), ExtResource("t_sala_tombe"), ExtResource("t_ferro_cavallo"), ExtResource("t_navata"), ExtResource("t_tesoro"), ExtResource("t_falo"), ExtResource("t_trono")])
-encounters = Array[ExtResource("3_e")]([ExtResource("e_ossa"), ExtResource("e_arcieri"), ExtResource("e_zombie"), ExtResource("e_spettri"), ExtResource("e_negromante"), ExtResource("e_orda")])
+encounters = Array[ExtResource("3_e")]([ExtResource("e_mines_pattuglia"), ExtResource("e_mines_balestre"), ExtResource("e_mines_bombaroli"), ExtResource("e_mines_troll"), ExtResource("e_mines_guarnigione"), ExtResource("e_mines_forgia")])
 boss_scene = ExtResource("5_boss")
 upgrade_pool = Array[ExtResource("4_u")]([ExtResource("u_lama_affilata"), ExtResource("u_colpo_poderoso"), ExtResource("u_passo_vento"), ExtResource("u_fiamma_arcana"), ExtResource("u_mente_rapida"), ExtResource("u_dardo_perforante"), ExtResource("u_triplice_dardo"), ExtResource("u_guardia"), ExtResource("u_mira_infallibile"), ExtResource("u_colpo_trapassante"), ExtResource("u_doppia_corda")])

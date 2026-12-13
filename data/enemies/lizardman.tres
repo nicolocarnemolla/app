@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/lizardman_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Uomo-lucertola"
+visual = ExtResource("2_ext")
+currency_reward = 2
+max_health = 7
+knockback_multiplier = 0.6
+move_speed = 62.0
+engage_radius = 230.0
+disengage_radius = 310.0
+attack_range = 100.0
+attack_damage = 2
+windup_time = 0.55
+windup_backstep_speed = 10.0
+lunge_speed = 380.0
+lunge_time = 0.26
+recover_time = 0.6
+attack_cooldown = 0.9
+attack_knockback = 200.0
+telegraph_line = true
+telegraph_width = 16.0
+attack_animation = &"thrust"
+windup_frame = 1

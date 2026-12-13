@@ -1,0 +1,23 @@
+{
+ "layers": [
+  {
+   "path": "body/bodies/muscular",
+   "multiply": [
+    105,
+    185,
+    95
+   ]
+  },
+  {
+   "path": "legs/pants/muscular",
+   "multiply": [
+    90,
+    80,
+    70
+   ]
+  },
+  {
+   "path": "head/heads/troll/adult"
+  }
+ ]
+}

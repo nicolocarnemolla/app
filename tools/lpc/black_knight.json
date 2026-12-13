@@ -1,0 +1,58 @@
+{
+ "layers": [
+  {
+   "path": "weapon/sword/longsword/universal_behind",
+   "file": "{anim}/longsword.png"
+  },
+  {
+   "path": "body/bodies/male"
+  },
+  {
+   "path": "legs/armour/plate/male",
+   "multiply": [
+    95,
+    95,
+    115
+   ]
+  },
+  {
+   "path": "feet/armour/plate/male",
+   "multiply": [
+    95,
+    95,
+    115
+   ]
+  },
+  {
+   "path": "torso/armour/plate/male",
+   "multiply": [
+    95,
+    95,
+    115
+   ]
+  },
+  {
+   "path": "arms/armour/plate/male",
+   "multiply": [
+    95,
+    95,
+    115
+   ]
+  },
+  {
+   "path": "head/heads/human/male"
+  },
+  {
+   "path": "hat/helmet/greathelm/male",
+   "multiply": [
+    95,
+    95,
+    115
+   ]
+  },
+  {
+   "path": "weapon/sword/longsword",
+   "file": "{anim}/longsword.png"
+  }
+ ]
+}

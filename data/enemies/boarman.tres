@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/boarman_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Uomo-cinghiale"
+visual = ExtResource("2_ext")
+currency_reward = 3
+max_health = 8
+stun_time = 0.12
+knockback_multiplier = 0.3
+hit_interrupts_attack = false
+move_speed = 40.0
+wander_speed = 20.0
+attack_range = 150.0
+attack_damage = 2
+windup_time = 0.85
+windup_backstep_speed = 12.0
+lunge_speed = 380.0
+lunge_time = 0.4
+recover_time = 0.85
+attack_cooldown = 1.1
+attack_knockback = 260.0
+attack_hitbox_size = Vector2(30, 26)
+telegraph_line = true
+telegraph_width = 24.0
+attack_animation = &"thrust"
+windup_frame = 1

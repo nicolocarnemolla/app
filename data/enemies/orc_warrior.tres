@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/orc_warrior_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Orco guerriero"
+visual = ExtResource("2_ext")
+currency_reward = 2
+max_health = 8
+stun_time = 0.15
+knockback_multiplier = 0.4
+hit_interrupts_attack = false
+move_speed = 50.0
+attack_range = 44.0
+attack_damage = 2
+windup_time = 0.55
+lunge_speed = 220.0
+lunge_time = 0.18
+recover_time = 0.6
+attack_cooldown = 0.7
+attack_knockback = 220.0
+attack_hitbox_size = Vector2(32, 26)
+attack_animation = &"slash"
+windup_frame = 1

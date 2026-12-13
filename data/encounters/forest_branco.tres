@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/encounter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/encounter_wave.gd" id="2_wave"]
+[ext_resource type="Script" path="res://core/resources/encounter_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://entities/enemies/GoblinArcher.tscn" id="e_goblin_archer"]
+[ext_resource type="PackedScene" path="res://entities/enemies/GoblinRaider.tscn" id="e_goblin_raider"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Werewolf.tscn" id="e_werewolf"]
+
+[sub_resource type="Resource" id="W0_0"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_werewolf")
+count = 2
+
+[sub_resource type="Resource" id="Wave0"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W0_0")])
+
+[sub_resource type="Resource" id="W1_0"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_werewolf")
+count = 1
+
+[sub_resource type="Resource" id="W1_1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_goblin_raider")
+count = 2
+
+[sub_resource type="Resource" id="Wave1"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W1_0"), SubResource("W1_1")])
+
+[sub_resource type="Resource" id="W2_0"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_werewolf")
+count = 2
+
+[sub_resource type="Resource" id="W2_1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_goblin_archer")
+count = 1
+
+[sub_resource type="Resource" id="Wave2"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W2_0"), SubResource("W2_1")])
+
+[resource]
+script = ExtResource("1_script")
+id = &"forest_branco"
+min_depth = 1
+max_depth = 3
+weight = 1.0
+waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1"), SubResource("Wave2")])

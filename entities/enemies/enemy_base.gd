@@ -3,6 +3,8 @@ extends CharacterBody2D
 ## Nemico generico guidato da EnemyData: vaga, insegue, attacca con preavviso leggibile.
 ## Stati: SPAWNING → WANDER ⇄ CHASE → WINDUP → LUNGE → RECOVER; STUN quando colpito; DEAD.
 ## Comportamento "a distanza": in CHASE mantiene la distanza; LUNGE è lo scoccare dei proiettili.
+## Comportamenti ad area: "schianto" (LUNGE = onda d'urto intorno al nemico) ed "esplosivo"
+## (LUNGE = esplosione che ferisce Samuele e gli altri nemici vicini, poi il nemico muore).
 
 signal died(enemy: EnemyBase)
 
@@ -10,6 +12,8 @@ enum State { SPAWNING, WANDER, CHASE, WINDUP, LUNGE, RECOVER, STUN, DEAD }
 
 const BEHAVIOR_MELEE: int = 0
 const BEHAVIOR_RANGED: int = 1
+const BEHAVIOR_SLAM: int = 2
+const BEHAVIOR_EXPLODE: int = 3
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/projectiles/EnemyProjectile.tscn")
 const WORLD_MASK: int = 1
 ## Frazione del preavviso in cui un nemico a distanza segue ancora il bersaglio con la mira.
@@ -55,10 +59,17 @@ func _ready() -> void:
 	attack_hitbox.source = self
 	attack_hitbox.damage = data.attack_damage
 	attack_hitbox.knockback_force = data.attack_knockback
-	var rect: RectangleShape2D = RectangleShape2D.new()
-	rect.size = data.attack_hitbox_size
-	attack_shape.shape = rect
-	attack_shape.position = Vector2(data.attack_hitbox_offset, 0.0)
+	if is_area():
+		var circle: CircleShape2D = CircleShape2D.new()
+		circle.radius = data.area_radius
+		attack_shape.shape = circle
+		attack_shape.position = Vector2.ZERO
+		attack_hitbox.position = Vector2(0.0, -6.0)
+	else:
+		var rect: RectangleShape2D = RectangleShape2D.new()
+		rect.size = data.attack_hitbox_size
+		attack_shape.shape = rect
+		attack_shape.position = Vector2(data.attack_hitbox_offset, 0.0)
 
 	status = StatusEffects.new()
 	status.head_height = 44.0
@@ -78,6 +89,11 @@ func is_dead() -> bool:
 
 func is_ranged() -> bool:
 	return data.behavior == BEHAVIOR_RANGED
+
+
+## Schianto o esplosivo: attacco ad area intorno al nemico.
+func is_area() -> bool:
+	return data.behavior == BEHAVIOR_SLAM or data.behavior == BEHAVIOR_EXPLODE
 
 
 func _physics_process(delta: float) -> void:
@@ -164,6 +180,8 @@ func _enter_state(new_state: State) -> void:
 			if is_ranged():
 				sprite.frame = mini(data.windup_frame + 2, sprite.sprite_frames.get_frame_count(sprite.animation) - 1)
 				_fire_projectiles()
+			elif is_area():
+				_area_blast()
 			else:
 				sprite.play_dir(data.attack_animation, Player.direction_name(facing), data.lunge_time + data.recover_time * 0.3, true)
 		State.RECOVER:
@@ -278,16 +296,38 @@ func _update_windup() -> void:
 		var target: Player = _get_target()
 		if target != null and _state_time < data.windup_time * AIM_TRACK_FRACTION:
 			_attack_dir = (global_position + Vector2(0, -data.projectile_origin_height)).direction_to(target.global_position + Vector2(0, -14))
-	if data.telegraph_line:
+	if data.telegraph_line or is_area():
 		queue_redraw()
 	if _state_time >= data.windup_time:
 		_enter_state(State.LUNGE)
 
 
 func _update_lunge() -> void:
-	_move_velocity = Vector2.ZERO if is_ranged() else _attack_dir * data.lunge_speed
+	_move_velocity = Vector2.ZERO if is_ranged() or is_area() else _attack_dir * data.lunge_speed
 	if _state_time >= data.lunge_time:
-		_enter_state(State.RECOVER)
+		if data.behavior == BEHAVIOR_EXPLODE:
+			health.take_damage(health.current)
+		else:
+			_enter_state(State.RECOVER)
+
+
+## Onda d'urto (schianto) o esplosione: l'hitbox circolare è attiva per `lunge_time`.
+func _area_blast() -> void:
+	attack_hitbox.rotation = 0.0
+	attack_hitbox.knockback_direction = Vector2.ZERO
+	sprite.play_dir(data.attack_animation, Player.direction_name(facing), data.lunge_time + data.recover_time * 0.3, true)
+	Fx.nova(global_position, data.area_radius, Color(data.telegraph_color, 1.0))
+	Audio.play(Audio.HIT)
+	if data.behavior == BEHAVIOR_EXPLODE:
+		Game.shake(Game.feel.shake_on_enemy_kill * 1.5)
+		Fx.hit_spark(global_position + Vector2(0, -12), Vector2.UP)
+		# L'esplosione ferisce anche gli altri nemici vicini.
+		for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+			var other: EnemyBase = node as EnemyBase
+			if other != null and other != self and other.global_position.distance_to(global_position) <= data.area_radius:
+				other.take_effect_damage(data.attack_damage, data.telegraph_color)
+	else:
+		Game.shake(Game.feel.shake_on_enemy_kill)
 
 
 func _fire_projectiles() -> void:
@@ -311,9 +351,20 @@ func telegraph_length() -> float:
 
 
 func _draw() -> void:
-	if state != State.WINDUP or not data.telegraph_line:
+	if state != State.WINDUP:
 		return
 	var progress: float = clampf(_state_time / maxf(data.windup_time, 0.001), 0.0, 1.0)
+	if is_area():
+		# Cerchio a terra che si riempie: chi è dentro alla fine viene colpito.
+		var c: Color = data.telegraph_color
+		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.6))
+		draw_circle(Vector2.ZERO, data.area_radius, Color(c, c.a * 0.3))
+		draw_circle(Vector2.ZERO, data.area_radius * progress, Color(c, c.a * 0.8))
+		draw_arc(Vector2.ZERO, data.area_radius, 0.0, TAU, 32, Color(c, 0.9), 1.5)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+	if not data.telegraph_line:
+		return
 	var length: float = telegraph_length()
 	var origin: Vector2 = Vector2(0, -4)
 	var color: Color = data.telegraph_color

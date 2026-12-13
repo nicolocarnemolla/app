@@ -15,12 +15,6 @@
 [ext_resource type="Resource" path="res://data/rooms/tesoro.tres" id="t_tesoro"]
 [ext_resource type="Resource" path="res://data/rooms/falo.tres" id="t_falo"]
 [ext_resource type="Resource" path="res://data/rooms/trono.tres" id="t_trono"]
-[ext_resource type="Resource" path="res://data/encounters/ossa.tres" id="e_ossa"]
-[ext_resource type="Resource" path="res://data/encounters/arcieri.tres" id="e_arcieri"]
-[ext_resource type="Resource" path="res://data/encounters/zombie.tres" id="e_zombie"]
-[ext_resource type="Resource" path="res://data/encounters/spettri.tres" id="e_spettri"]
-[ext_resource type="Resource" path="res://data/encounters/negromante.tres" id="e_negromante"]
-[ext_resource type="Resource" path="res://data/encounters/orda.tres" id="e_orda"]
 [ext_resource type="Resource" path="res://data/upgrades/lama_affilata.tres" id="u_lama_affilata"]
 [ext_resource type="Resource" path="res://data/upgrades/colpo_poderoso.tres" id="u_colpo_poderoso"]
 [ext_resource type="Resource" path="res://data/upgrades/passo_vento.tres" id="u_passo_vento"]
@@ -32,6 +26,12 @@
 [ext_resource type="Resource" path="res://data/upgrades/mira_infallibile.tres" id="u_mira_infallibile"]
 [ext_resource type="Resource" path="res://data/upgrades/colpo_trapassante.tres" id="u_colpo_trapassante"]
 [ext_resource type="Resource" path="res://data/upgrades/doppia_corda.tres" id="u_doppia_corda"]
+[ext_resource type="Resource" path="res://data/encounters/forest_predoni.tres" id="e_forest_predoni"]
+[ext_resource type="Resource" path="res://data/encounters/forest_frombolieri.tres" id="e_forest_frombolieri"]
+[ext_resource type="Resource" path="res://data/encounters/forest_branco.tres" id="e_forest_branco"]
+[ext_resource type="Resource" path="res://data/encounters/forest_cinghiali.tres" id="e_forest_cinghiali"]
+[ext_resource type="Resource" path="res://data/encounters/forest_imboscata.tres" id="e_forest_imboscata"]
+[ext_resource type="Resource" path="res://data/encounters/forest_orda_bosco.tres" id="e_forest_orda_bosco"]
 
 [resource]
 script = ExtResource("1_script")
@@ -41,6 +41,6 @@ depth = 6
 victory_title = "Il Bosco respira di nuovo"
 tile_theme = ExtResource("6_tiles")
 templates = Array[ExtResource("2_t")]([ExtResource("t_arena"), ExtResource("t_colonnato"), ExtResource("t_croce"), ExtResource("t_sala_tombe"), ExtResource("t_ferro_cavallo"), ExtResource("t_navata"), ExtResource("t_tesoro"), ExtResource("t_falo"), ExtResource("t_trono")])
-encounters = Array[ExtResource("3_e")]([ExtResource("e_ossa"), ExtResource("e_arcieri"), ExtResource("e_zombie"), ExtResource("e_spettri"), ExtResource("e_negromante"), ExtResource("e_orda")])
+encounters = Array[ExtResource("3_e")]([ExtResource("e_forest_predoni"), ExtResource("e_forest_frombolieri"), ExtResource("e_forest_branco"), ExtResource("e_forest_cinghiali"), ExtResource("e_forest_imboscata"), ExtResource("e_forest_orda_bosco")])
 boss_scene = ExtResource("5_boss")
 upgrade_pool = Array[ExtResource("4_u")]([ExtResource("u_lama_affilata"), ExtResource("u_colpo_poderoso"), ExtResource("u_passo_vento"), ExtResource("u_fiamma_arcana"), ExtResource("u_mente_rapida"), ExtResource("u_dardo_perforante"), ExtResource("u_triplice_dardo"), ExtResource("u_guardia"), ExtResource("u_mira_infallibile"), ExtResource("u_colpo_trapassante"), ExtResource("u_doppia_corda")])

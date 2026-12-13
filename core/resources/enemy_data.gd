@@ -33,8 +33,11 @@ extends Resource
 @export var disengage_radius: float = 280.0
 
 @export_group("Comportamento")
-## 0 = mischia (affondo), 1 = a distanza (proiettili). Un nemico nuovo con un comportamento esistente è solo un .tres.
-@export_enum("Mischia:0", "Distanza:1") var behavior: int = 0
+## 0 = mischia (affondo), 1 = a distanza (proiettili), 2 = schianto (colpo ad area intorno a sé),
+## 3 = esplosivo (si accende ed esplode, sé compreso). Un nemico nuovo con un comportamento esistente è solo un .tres.
+@export_enum("Mischia:0", "Distanza:1", "Schianto:2", "Esplosivo:3") var behavior: int = 0
+## Schianto ed Esplosivo: raggio del colpo ad area (cerchio di preavviso a terra).
+@export var area_radius: float = 52.0
 ## A distanza: distanza ideale dal giocatore e distanza sotto cui indietreggia.
 @export var preferred_distance: float = 140.0
 @export var retreat_distance: float = 80.0

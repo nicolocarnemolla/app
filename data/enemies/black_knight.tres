@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/black_knight_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Cavaliere nero"
+visual = ExtResource("2_ext")
+currency_reward = 4
+max_health = 14
+stun_time = 0.1
+knockback_multiplier = 0.15
+hit_interrupts_attack = false
+move_speed = 44.0
+attack_range = 48.0
+attack_damage = 2
+windup_time = 0.7
+lunge_speed = 240.0
+lunge_time = 0.2
+recover_time = 0.7
+attack_cooldown = 0.8
+attack_knockback = 240.0
+attack_hitbox_size = Vector2(36, 28)
+attack_animation = &"slash"
+windup_frame = 1

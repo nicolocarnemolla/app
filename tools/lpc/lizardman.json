@@ -1,0 +1,39 @@
+{
+ "layers": [
+  {
+   "path": "weapon/sword/dagger/behind",
+   "file": "{anim}/dagger.png"
+  },
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    120,
+    170,
+    110
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    90,
+    85,
+    60
+   ]
+  },
+  {
+   "path": "torso/armour/leather/male",
+   "multiply": [
+    110,
+    95,
+    60
+   ]
+  },
+  {
+   "path": "head/heads/lizard/male"
+  },
+  {
+   "path": "weapon/sword/dagger",
+   "file": "{anim}/dagger.png"
+  }
+ ]
+}

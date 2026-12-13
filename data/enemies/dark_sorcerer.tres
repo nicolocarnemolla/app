@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/dark_sorcerer_visual.tres" id="2_ext"]
+[ext_resource type="Resource" path="res://data/projectiles/shadow_orb.tres" id="3_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Stregone oscuro"
+visual = ExtResource("2_ext")
+currency_reward = 3
+max_health = 7
+move_speed = 42.0
+engage_radius = 270.0
+disengage_radius = 360.0
+behavior = 1
+preferred_distance = 170.0
+retreat_distance = 110.0
+strafe_speed = 22.0
+projectile = ExtResource("3_ext")
+projectile_count = 5
+projectile_spread_degrees = 22.0
+projectile_origin_height = 28.0
+attack_range = 240.0
+windup_time = 0.9
+windup_backstep_speed = 0.0
+lunge_time = 0.3
+recover_time = 0.6
+attack_cooldown = 2.4
+attack_animation = &"spellcast"
+windup_frame = 2

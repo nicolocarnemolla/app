@@ -1,0 +1,39 @@
+{
+ "layers": [
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    120,
+    200,
+    90
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    90,
+    70,
+    50
+   ]
+  },
+  {
+   "path": "torso/clothes/longsleeve/longsleeve/male",
+   "multiply": [
+    190,
+    70,
+    50
+   ]
+  },
+  {
+   "path": "head/heads/goblin/adult"
+  },
+  {
+   "path": "hat/cloth/bandana/adult",
+   "multiply": [
+    200,
+    60,
+    40
+   ]
+  }
+ ]
+}

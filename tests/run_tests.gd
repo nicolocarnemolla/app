@@ -138,6 +138,7 @@ func _run_all() -> void:
 	await _test_status_effects()
 	_test_relic_catalog()
 	await _test_relics()
+	await _test_new_enemies()
 	SaveManager.reset_all()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
 	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
@@ -1214,4 +1215,97 @@ func _test_relics() -> void:
 			if n.kind == RoomTemplate.KIND_TREASURE:
 				treasure_relic = treasure_relic and n.reward == FloorNode.REWARD_RELIC
 	_check(treasure_relic, "le stanze del tesoro promettono una reliquia")
+	SaveManager.reset_all()
+
+
+func _spawn(room: Room, scene: PackedScene, pos: Vector2) -> EnemyBase:
+	var enemy: EnemyBase = scene.instantiate() as EnemyBase
+	enemy.position = pos
+	room.entities.add_child(enemy)
+	await _seconds(enemy.data.spawn_time + 0.05)
+	return enemy
+
+
+func _test_new_enemies() -> void:
+	print("[Nemici dei biomi 2-5]")
+	SaveManager.reset_all()
+	var campaign: CampaignConfig = load(Run.CAMPAIGN_PATH) as CampaignConfig
+	var crypt_scenes: Dictionary[String, bool] = {}
+	for e: EncounterData in campaign.floors[0].encounters:
+		for wave: EncounterWave in e.waves:
+			for entry: EncounterEntry in wave.entries:
+				crypt_scenes[entry.enemy.resource_path] = true
+	var scenes: Dictionary[String, PackedScene] = {}
+	var per_biome_ok: bool = true
+	for i: int in range(1, campaign.floors.size()):
+		var floor_config: FloorConfig = campaign.floors[i]
+		var biome_scenes: Dictionary[String, bool] = {}
+		for e: EncounterData in floor_config.encounters:
+			for wave: EncounterWave in e.waves:
+				for entry: EncounterEntry in wave.entries:
+					biome_scenes[entry.enemy.resource_path] = true
+					scenes[entry.enemy.resource_path] = entry.enemy
+		per_biome_ok = per_biome_ok and biome_scenes.size() == 4 and floor_config.encounters.size() == 6
+		for path: String in biome_scenes:
+			per_biome_ok = per_biome_ok and not crypt_scenes.has(path)
+	_check(scenes.size() == 16 and per_biome_ok, "16 nemici nuovi, 4 per bioma, con 6 incontri ciascuno (%d)" % scenes.size())
+	# Ogni incontro copre le profondità dei livelli centrali.
+	var depth_ok: bool = true
+	for i: int in range(1, campaign.floors.size()):
+		for depth: int in range(0, 4):
+			var found: bool = false
+			for e: EncounterData in campaign.floors[i].encounters:
+				found = found or (depth >= e.min_depth and depth <= e.max_depth)
+			depth_ok = depth_ok and found
+	_check(depth_ok, "ogni livello di ogni bioma ha incontri possibili")
+
+	var room: Room = await _load_room()
+	room.player.hurtbox.enabled = false
+	var center: Vector2 = room.feature_position()
+	var all_ok: bool = true
+	var data_ids: Dictionary[EnemyData, bool] = {}
+	for path: String in scenes:
+		var enemy: EnemyBase = await _spawn(room, scenes[path], center + Vector2(120, 0))
+		data_ids[enemy.data] = true
+		var has_sprite: bool = FileAccess.file_exists(enemy.data.visual.sprite_path) and enemy.sprite.sprite_frames != null and enemy.sprite.sprite_frames.has_animation(&"walk_down")
+		all_ok = all_ok and has_sprite and enemy.state != EnemyBase.State.SPAWNING and enemy.status != null
+		if not has_sprite:
+			print("    sprite mancante: ", path)
+		enemy.health.take_damage(999)
+	await _seconds(1.0)
+	_check(all_ok and data_ids.size() == 16, "tutti i nemici nuovi usano EnemyBase con un .tres diverso e uno sprite LPC")
+
+	# Schianto: il troll colpisce tutto ciò che è nel cerchio.
+	room.player.hurtbox.enabled = true
+	room.player.global_position = center
+	var hp: int = room.player.health.current
+	var troll: EnemyBase = await _spawn(room, load("res://entities/enemies/CaveTroll.tscn") as PackedScene, center + Vector2(36, 0))
+	var saw_windup: bool = false
+	var saw_blast: bool = false
+	for i: int in 120:
+		await _frames(1)
+		saw_windup = saw_windup or troll.state == EnemyBase.State.WINDUP
+		saw_blast = saw_blast or (troll.state == EnemyBase.State.LUNGE and troll.attack_hitbox.active)
+		if room.player.health.current < hp:
+			break
+	_check(troll.is_area() and saw_windup and saw_blast, "Schianto: preavviso a cerchio, poi onda d'urto")
+	_check(room.player.health.current == hp - troll.data.attack_damage, "lo schianto ferisce Samuele dentro il cerchio")
+	troll.health.take_damage(999)
+	await _seconds(room.player.stats.hurt_invulnerability_time + 0.1)
+
+	# Esplosivo: il bombarolo esplode ferendo Samuele, i nemici vicini e sé stesso.
+	room.player.global_position = center
+	hp = room.player.health.current
+	var neighbour: EnemyBase = await _spawn_skeleton(room, center + Vector2(-20, 10))
+	neighbour.status.apply(_status("fulmine")) # resta fermo dov'è
+	var neighbour_hp: int = neighbour.health.current
+	var bomber: EnemyBase = await _spawn(room, load("res://entities/enemies/GoblinBomber.tscn") as PackedScene, center + Vector2(-24, 0))
+	for i: int in 150:
+		await _frames(1)
+		if bomber.is_dead():
+			break
+	_check(bomber.is_dead(), "Esplosivo: il bombarolo esplode e muore")
+	_check(room.player.health.current < hp, "l'esplosione ferisce Samuele")
+	_check(neighbour.health.current < neighbour_hp, "l'esplosione ferisce anche i nemici vicini")
+	room.waves.stop()
 	SaveManager.reset_all()

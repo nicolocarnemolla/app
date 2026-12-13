@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/werewolf_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Uomo-lupo"
+visual = ExtResource("2_ext")
+currency_reward = 2
+max_health = 5
+move_speed = 70.0
+wander_speed = 32.0
+engage_radius = 240.0
+disengage_radius = 320.0
+knockback_multiplier = 0.6
+attack_range = 120.0
+attack_damage = 1
+windup_time = 0.6
+windup_backstep_speed = 10.0
+lunge_speed = 420.0
+lunge_time = 0.28
+recover_time = 0.6
+attack_cooldown = 0.9
+attack_knockback = 200.0
+telegraph_line = true
+telegraph_width = 18.0
+attack_animation = &"slash"
+windup_frame = 1

@@ -1,0 +1,55 @@
+{
+ "layers": [
+  {
+   "path": "cape/solid/bg",
+   "multiply": [
+    140,
+    20,
+    30
+   ]
+  },
+  {
+   "path": "weapon/sword/dagger/behind",
+   "file": "{anim}/dagger.png"
+  },
+  {
+   "path": "body/bodies/male",
+   "multiply": [
+    225,
+    220,
+    230
+   ]
+  },
+  {
+   "path": "legs/pants/male",
+   "multiply": [
+    40,
+    35,
+    45
+   ]
+  },
+  {
+   "path": "torso/clothes/longsleeve/longsleeve/male",
+   "multiply": [
+    50,
+    40,
+    55
+   ]
+  },
+  {
+   "path": "head/heads/vampire/adult"
+  },
+  {
+   "path": "cape/solid/fg",
+   "multiply": [
+    140,
+    20,
+    30
+   ]
+  },
+  {
+   "path": "weapon/sword/dagger",
+   "file": "{anim}/dagger.png"
+  }
+ ]
+}

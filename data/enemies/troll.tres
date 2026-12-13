@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/troll_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Troll delle caverne"
+visual = ExtResource("2_ext")
+currency_reward = 4
+max_health = 16
+stun_time = 0.1
+knockback_multiplier = 0.15
+hit_interrupts_attack = false
+move_speed = 34.0
+wander_speed = 16.0
+behavior = 2
+area_radius = 56.0
+attack_range = 46.0
+attack_damage = 2
+windup_time = 0.95
+windup_backstep_speed = 0.0
+lunge_time = 0.12
+recover_time = 0.9
+attack_cooldown = 1.2
+attack_knockback = 260.0
+telegraph_color = Color(1, 0.4, 0.1, 0.45)
+attack_animation = &"slash"
+windup_frame = 2
+contact_damage = 1
