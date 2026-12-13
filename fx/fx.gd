@@ -9,6 +9,7 @@ const SPAWN_EFFECT: PackedScene = preload("res://fx/SpawnEffect.tscn")
 
 const ENEMY_DAMAGE_COLOR: Color = Color(1, 1, 1, 1)
 const PLAYER_DAMAGE_COLOR: Color = Color(1, 0.35, 0.3, 1)
+const HEAL_COLOR: Color = Color(0.45, 1, 0.5, 1)
 
 
 static func hit_spark(at: Vector2, dir: Vector2) -> void:

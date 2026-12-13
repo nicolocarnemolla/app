@@ -54,12 +54,12 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -80.0
+offset_left = -160.0
 offset_top = 8.0
-offset_right = 80.0
+offset_right = 160.0
 offset_bottom = 30.0
 grow_horizontal = 2
-text = "Ondata 1 / 3"
+text = "Stanza 1 / 8"
 label_settings = SubResource("WaveSettings")
 horizontal_alignment = 1
 

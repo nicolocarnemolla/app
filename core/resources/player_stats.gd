@@ -58,6 +58,11 @@ extends Resource
 @export var bolt_speed: float = 220.0
 @export var bolt_lifetime: float = 1.6
 @export var bolt_knockback: float = 120.0
+## Nemici che un dardo può attraversare prima di fermarsi.
+@export var bolt_pierce: int = 0
+## Dardi per lancio (a ventaglio).
+@export var bolt_count: int = 1
+@export var bolt_spread_degrees: float = 14.0
 
 @export_group("Input")
 ## Un attacco o una schivata premuti entro questo tempo dalla fine dell'azione corrente vengono eseguiti.

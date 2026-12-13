@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/upgrade_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"attack_damage"
+multiply = 1.0
+add = 1.0
+
+[sub_resource type="Resource" id="Mod1"]
+script = ExtResource("2_mod")
+stat = &"combo_finisher_damage"
+multiply = 1.0
+add = 1.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"lama_affilata"
+title = "Lama affilata"
+description = "Fendenti +1 danno."
+color = Color(0.95, 0.4, 0.35, 1)
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1")])
+max_stacks = 3

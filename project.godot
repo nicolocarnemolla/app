@@ -19,6 +19,7 @@ RNG="*res://core/rng.gd"
 SaveManager="*res://core/save_manager.gd"
 Pools="*res://core/pools.gd"
 Audio="*res://core/audio.gd"
+Run="*res://core/run.gd"
 
 [debug]
 

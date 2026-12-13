@@ -57,12 +57,18 @@ func notify_player_died() -> void:
 	player_died.emit()
 
 
-## Riavvia la stanza corrente da zero.
-func restart_room() -> void:
+## Carica la stanza corrente della run (dopo una porta o all'inizio di una run).
+func change_room() -> void:
 	_end_hit_stop()
 	get_tree().paused = false
 	Pools.release_all()
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_file(Run.ROOM_SCENE)
+
+
+## Abbandona la run corrente e ne inizia una nuova.
+func start_new_run() -> void:
+	Run.start_new_run()
+	change_room()
 
 
 func _end_hit_stop() -> void:

@@ -1,6 +1,6 @@
 class_name EndScreen
 extends CanvasLayer
-## Schermata di fine stanza: "Stanza completata" o "Game Over", con pulsante Ricomincia.
+## Schermata di fine run: vittoria sul boss o morte, con riepilogo e pulsante "Nuova run".
 
 signal restart_requested
 
@@ -24,11 +24,11 @@ func _ready() -> void:
 
 
 func show_victory(text: String) -> void:
-	_show("Stanza completata", text, victory_color, true)
+	_show("Le Cripte sono libere", text, victory_color, true)
 
 
 func show_game_over(text: String) -> void:
-	_show("Game Over", text, defeat_color, false)
+	_show("La run è finita", text, defeat_color, false)
 
 
 func _show(title_text: String, summary_text: String, color: Color, is_victory: bool) -> void:

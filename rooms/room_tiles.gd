@@ -1,6 +1,6 @@
 class_name RoomTiles
 extends RefCounted
-## Costruisce il TileMapLayer di una stanza da RoomData.
+## Costruisce il TileMapLayer di una stanza da una RoomLayout (pianta ASCII interpretata).
 ## Finché i tile LPC non sono in assets/tiles/, usa un tileset segnaposto generato a runtime
 ## (pavimento, variante, muro, colonna) con collisioni sui tile solidi.
 
@@ -12,34 +12,23 @@ const SOURCE_ID: int = 0
 const WORLD_LAYER_BIT: int = 1
 
 
-static func build(layer: TileMapLayer, room: RoomData) -> void:
-	layer.tile_set = _make_tileset(room.tile_size)
+static func build(layer: TileMapLayer, layout: RoomLayout, rng: RandomNumberGenerator, variant_chance: float) -> void:
+	layer.tile_set = _make_tileset(layout.tile_size)
 	layer.clear()
-	for y: int in room.size_tiles.y:
-		for x: int in room.size_tiles.x:
+	for y: int in layout.size.y:
+		for x: int in layout.size.x:
 			var cell: Vector2i = Vector2i(x, y)
-			layer.set_cell(cell, SOURCE_ID, _tile_for(cell, room))
-
-
-static func is_blocked(cell: Vector2i, room: RoomData) -> bool:
-	var tile: Vector2i = _tile_for_static(cell, room)
-	return tile == WALL or tile == PILLAR
-
-
-static func _tile_for(cell: Vector2i, room: RoomData) -> Vector2i:
-	var tile: Vector2i = _tile_for_static(cell, room)
-	if tile == FLOOR and RNG.chance(room.floor_variant_chance):
-		return FLOOR_VARIANT
-	return tile
-
-
-static func _tile_for_static(cell: Vector2i, room: RoomData) -> Vector2i:
-	if cell.x <= 0 or cell.y <= 0 or cell.x >= room.size_tiles.x - 1 or cell.y >= room.size_tiles.y - 1:
-		return WALL
-	for rect: Rect2i in room.obstacles:
-		if rect.has_point(cell):
-			return PILLAR
-	return FLOOR
+			var tile: Vector2i
+			match layout.get_cell(cell):
+				RoomLayout.Cell.FLOOR:
+					tile = FLOOR_VARIANT if rng.randf() < variant_chance else FLOOR
+				RoomLayout.Cell.WALL:
+					tile = WALL
+				RoomLayout.Cell.PILLAR:
+					tile = PILLAR
+				_:
+					continue
+			layer.set_cell(cell, SOURCE_ID, tile)
 
 
 static func _make_tileset(size: int) -> TileSet:

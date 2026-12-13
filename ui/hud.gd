@@ -11,6 +11,8 @@ extends CanvasLayer
 @onready var banner: Label = $Root/Banner
 @onready var fps_label: Label = $Root/FpsLabel
 
+var boss_bar: BossBar
+
 var _banner_tween: Tween
 
 
@@ -18,6 +20,8 @@ func _ready() -> void:
 	banner.modulate.a = 0.0
 	wave_label.text = ""
 	fps_label.visible = show_fps
+	boss_bar = BossBar.new()
+	$Root.add_child(boss_bar)
 
 
 func _process(_delta: float) -> void:
@@ -30,9 +34,17 @@ func bind_player(player: Player) -> void:
 	hearts.set_health(player.health.current, player.health.max_health)
 
 
+## Testo fisso in alto al centro (stanza corrente).
+func set_room_label(text: String) -> void:
+	wave_label.text = text
+
+
 func show_wave(wave_number: int, total: int) -> void:
-	wave_label.text = "Ondata %d / %d" % [wave_number, total]
-	banner.text = "Ondata %d" % wave_number
+	show_banner("Ondata %d / %d" % [wave_number, total])
+
+
+func show_banner(text: String) -> void:
+	banner.text = text
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	banner.modulate.a = 0.0

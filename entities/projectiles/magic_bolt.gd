@@ -1,12 +1,15 @@
 class_name MagicBolt
 extends Hitbox
-## Proiettile magico di Samuele (in pool). Si ferma al primo nemico o muro.
+## Proiettile magico di Samuele (in pool). Si ferma su un muro o dopo aver trapassato `pierce` nemici.
 
 @export var core_color: Color = Color(0.85, 0.95, 1.0, 1)
 @export var glow_color: Color = Color(0.35, 0.6, 1.0, 0.55)
 @export var radius: float = 4.0
 
 @onready var trail: CPUParticles2D = $Trail
+
+## Nemici che può ancora attraversare.
+var pierce: int = 0
 
 var _dir: Vector2 = Vector2.RIGHT
 var _speed: float = 0.0
@@ -60,6 +63,10 @@ func _on_body_entered(_body: Node2D) -> void:
 
 
 func _on_hit_landed(_hurtbox: Hurtbox, _hit: HitData) -> void:
+	if pierce > 0:
+		pierce -= 1
+		Fx.hit_spark(global_position, -_dir)
+		return
 	_impact(true)
 
 

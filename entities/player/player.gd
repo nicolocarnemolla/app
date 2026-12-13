@@ -97,6 +97,12 @@ static func snap_to_four(dir: Vector2) -> Vector2:
 	return Vector2.DOWN if dir.y > 0.0 else Vector2.UP
 
 
+## Aggiorna le statistiche durante la run (Benedizioni): la salute la gestisce chi chiama.
+func apply_stats(new_stats: PlayerStats) -> void:
+	stats = new_stats
+	_build_slash_shape()
+
+
 ## Rende Samuele intoccabile e senza controllo (vittoria).
 func freeze_for_victory() -> void:
 	input_enabled = false
@@ -331,9 +337,14 @@ func _update_cast(delta: float) -> void:
 
 
 func _launch_bolt() -> void:
-	var bolt: MagicBolt = Pools.acquire(BOLT_SCENE) as MagicBolt
 	var origin: Vector2 = global_position + Vector2(0.0, -stats.attack_origin_height) + facing * 10.0
-	bolt.launch(origin, facing, stats.bolt_speed, stats.cast_damage, stats.bolt_knockback, stats.bolt_lifetime, self)
+	var count: int = maxi(1, stats.bolt_count)
+	var spread: float = deg_to_rad(stats.bolt_spread_degrees)
+	for i: int in count:
+		var angle: float = (float(i) - float(count - 1) * 0.5) * spread
+		var bolt: MagicBolt = Pools.acquire(BOLT_SCENE) as MagicBolt
+		bolt.pierce = stats.bolt_pierce
+		bolt.launch(origin, facing.rotated(angle), stats.bolt_speed, stats.cast_damage, stats.bolt_knockback, stats.bolt_lifetime, self)
 	Audio.play(Audio.CAST)
 	Game.shake(Game.feel.shake_on_cast)
 

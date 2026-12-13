@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://rooms/room.gd" id="1_room"]
-[ext_resource type="Resource" path="res://data/rooms/test_room.tres" id="2_data"]
 [ext_resource type="PackedScene" path="res://entities/player/Player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://fx/shake_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://rooms/wave_manager.gd" id="5_waves"]
@@ -9,12 +8,15 @@
 [ext_resource type="PackedScene" path="res://ui/TouchControls.tscn" id="7_touch"]
 [ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://ui/GameOver.tscn" id="9_end"]
+[ext_resource type="Script" path="res://ui/upgrade_choice.gd" id="10_upgrade"]
+[ext_resource type="Script" path="res://ui/fade.gd" id="11_fade"]
 
 [node name="Room" type="Node2D"]
 script = ExtResource("1_room")
-data = ExtResource("2_data")
 
 [node name="Tiles" type="TileMapLayer" parent="."]
+
+[node name="Props" type="Node2D" parent="."]
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -42,3 +44,9 @@ ignore_time_scale = true
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
 [node name="EndScreen" parent="." instance=ExtResource("9_end")]
+
+[node name="UpgradeChoice" type="CanvasLayer" parent="."]
+script = ExtResource("10_upgrade")
+
+[node name="Fade" type="CanvasLayer" parent="."]
+script = ExtResource("11_fade")
