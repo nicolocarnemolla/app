@@ -4,6 +4,21 @@ extends Node
 signal shake_requested(trauma: float)
 signal player_registered(player: Player)
 signal player_died
+## Eventi di combattimento ascoltati dalle reliquie (autoload Relics).
+@warning_ignore("unused_signal")
+signal enemy_hit(target: Node2D, hit: HitData, dealt: int)
+@warning_ignore("unused_signal")
+signal enemy_killed(target: Node2D)
+@warning_ignore("unused_signal")
+signal player_dodged
+@warning_ignore("unused_signal")
+signal player_hurt(amount: int)
+@warning_ignore("unused_signal")
+signal player_cast
+@warning_ignore("unused_signal")
+signal room_entered
+@warning_ignore("unused_signal")
+signal room_cleared
 
 const FEEL: FeelConfig = preload("res://data/feel/feel_config.tres")
 

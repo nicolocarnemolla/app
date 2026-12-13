@@ -29,6 +29,7 @@ var phase: int = 1
 var facing: Vector2 = Vector2.DOWN
 var attacks_done: int = 0
 var minions: Array[EnemyBase] = []
+var status: StatusEffects
 
 var _state_time: float = 0.0
 var _move_velocity: Vector2 = Vector2.ZERO
@@ -56,6 +57,13 @@ func _ready() -> void:
 	for p: Vector2 in _arc_points(data.sweep_radius):
 		points.append(p)
 	sweep_shape.polygon = points
+	status = StatusEffects.new()
+	status.head_height = 64.0
+	status.stun_multiplier = data.stun_multiplier
+	status.tint_target = sprite
+	add_child(status)
+	status.tick_damage.connect(take_effect_damage)
+	add_to_group(&"enemies")
 	_enter_state(State.INTRO)
 
 
@@ -124,7 +132,8 @@ func _physics_process(delta: float) -> void:
 			_move_velocity = Vector2.ZERO
 			var fade: float = clampf((_state_time - data.death_time * 0.5) / (data.death_time * 0.5), 0.0, 1.0)
 			sprite.modulate.a = 1.0 - fade
-	velocity = _move_velocity + knockback.update(delta)
+	# Gli stati alterati rallentano il boss; lo stordimento lo ferma ma non interrompe gli attacchi.
+	velocity = _move_velocity * status.speed_multiplier() + knockback.update(delta)
 	move_and_slide()
 
 
@@ -322,6 +331,10 @@ func _on_hit_received(hit: HitData) -> void:
 	var dealt: int = health.take_damage(hit.damage)
 	if dealt <= 0:
 		return
+	if hit.status != null:
+		status.apply(hit.status)
+	if hit.procs and hit.source is Player:
+		Game.enemy_hit.emit(self, hit, dealt)
 	var feel: FeelConfig = Game.feel
 	knockback.apply(hit.knockback * data.knockback_multiplier)
 	sprite.flash(feel.hit_flash_color, feel.hit_flash_time)
@@ -333,6 +346,23 @@ func _on_hit_received(hit: HitData) -> void:
 	Game.shake(feel.shake_on_enemy_hit)
 	if health.is_dead:
 		return
+	_check_phase()
+
+
+## Danno da stati alterati e reliquie: niente respinta né hit-stop.
+func take_effect_damage(amount: int, color: Color) -> void:
+	if state == State.DEAD or state == State.INTRO:
+		return
+	var dealt: int = health.take_damage(amount)
+	if dealt <= 0:
+		return
+	sprite.flash(color, Game.feel.hit_flash_time * 0.6)
+	Fx.damage_number(global_position + Vector2(0, -46), dealt, color)
+	if not health.is_dead:
+		_check_phase()
+
+
+func _check_phase() -> void:
 	if phase == 1 and float(health.current) <= float(health.max_health) * data.phase2_threshold:
 		phase = 2
 		attacks_done = 0
@@ -340,6 +370,8 @@ func _on_hit_received(hit: HitData) -> void:
 
 
 func _on_died() -> void:
+	status.clear()
+	remove_from_group(&"enemies")
 	_enter_state(State.DEAD)
 	Game.hit_stop(Game.feel.hitstop_on_enemy_kill * 2.0)
 	Audio.play(Audio.ENEMY_DEATH)

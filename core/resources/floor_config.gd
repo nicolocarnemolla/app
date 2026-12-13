@@ -23,6 +23,8 @@ extends Resource
 @export var reward_weight_upgrade: float = 0.55
 @export var reward_weight_heal: float = 0.25
 @export var reward_weight_max_hp: float = 0.2
+## Porte che promettono una reliquia (le stanze del tesoro e i boss la danno sempre).
+@export var reward_weight_relic: float = 0.0
 @export var heal_amount: int = 2
 @export var max_hp_amount: int = 2
 @export var upgrade_choices: int = 3

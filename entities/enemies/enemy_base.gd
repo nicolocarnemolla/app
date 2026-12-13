@@ -27,6 +27,7 @@ const AIM_TRACK_FRACTION: float = 0.6
 @onready var body_shape: CollisionShape2D = $Collision
 
 var state: State = State.SPAWNING
+var status: StatusEffects
 var facing: Vector2 = Vector2.DOWN
 
 var _state_time: float = 0.0
@@ -59,6 +60,13 @@ func _ready() -> void:
 	attack_shape.shape = rect
 	attack_shape.position = Vector2(data.attack_hitbox_offset, 0.0)
 
+	status = StatusEffects.new()
+	status.head_height = 44.0
+	status.tint_target = sprite
+	add_child(status)
+	status.tick_damage.connect(take_effect_damage)
+	add_to_group(&"enemies")
+
 	_home = global_position
 	_strafe_sign = 1.0 if RNG.chance(0.5) else -1.0
 	_enter_state(State.SPAWNING)
@@ -73,6 +81,12 @@ func is_ranged() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if status.is_stunned() and state != State.SPAWNING and state != State.DEAD:
+		# Stordito (fulmine): il nemico resta fermo e la sua macchina a stati si congela.
+		_move_velocity = Vector2.ZERO
+		velocity = knockback.update(delta)
+		move_and_slide()
+		return
 	_state_time += delta
 	_attack_cooldown_left = maxf(0.0, _attack_cooldown_left - delta)
 	var target: Player = _get_target()
@@ -95,7 +109,7 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			_update_dead()
 
-	velocity = _move_velocity + knockback.update(delta)
+	velocity = _move_velocity * status.speed_multiplier() + knockback.update(delta)
 	move_and_slide()
 
 
@@ -351,6 +365,10 @@ func _on_hit_received(hit: HitData) -> void:
 	var dealt: int = health.take_damage(hit.damage)
 	if dealt <= 0:
 		return
+	if hit.status != null:
+		status.apply(hit.status)
+	if hit.procs and hit.source is Player:
+		Game.enemy_hit.emit(self, hit, dealt)
 	var feel: FeelConfig = Game.feel
 	knockback.apply(hit.knockback * data.knockback_multiplier)
 	sprite.flash(feel.hit_flash_color, feel.hit_flash_time)
@@ -369,7 +387,21 @@ func _on_hit_received(hit: HitData) -> void:
 		_enter_state(State.STUN)
 
 
+## Danno da stati alterati e reliquie: niente respinta, stordimento o hit-stop.
+func take_effect_damage(amount: int, color: Color) -> void:
+	if state == State.DEAD or state == State.SPAWNING:
+		return
+	var dealt: int = health.take_damage(amount)
+	if dealt <= 0:
+		return
+	sprite.flash(color, Game.feel.hit_flash_time * 0.6)
+	Fx.damage_number(global_position + Vector2(0, -30), dealt, color)
+
+
 func _on_died() -> void:
+	status.clear()
+	remove_from_group(&"enemies")
 	_enter_state(State.DEAD)
 	Audio.play(Audio.ENEMY_DEATH)
+	Game.enemy_killed.emit(self)
 	died.emit(self)

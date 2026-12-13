@@ -3,6 +3,9 @@ extends Node
 ## Lo stato serializzabile è in `state` (RunState); il resto si ricostruisce dal seed.
 
 signal upgrades_changed
+signal relics_changed
+## Sinergia appena attivata da una nuova reliquia.
+signal synergy_activated(synergy: SynergyData)
 signal currency_changed(amount: int)
 signal run_finished(victory: bool)
 
@@ -26,6 +29,11 @@ var state: RunState = null
 ## Statistiche effettive di Samuele (base + potenziamenti).
 var player_stats: PlayerStats = null
 var upgrades: Array[UpgradeData] = []
+var relics: Array[RelicData] = []
+## Sinergie attive (calcolate dalle etichette delle reliquie).
+var synergies: Array[SynergyData] = []
+## Effetti a innesco di reliquie e sinergie attive.
+var effects: Array[RelicEffect] = []
 
 
 func _process(delta: float) -> void:
@@ -44,6 +52,8 @@ func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null, chosen
 	state.run_seed = RNG.run_seed
 	state.class_id = String(class_data.id)
 	upgrades.clear()
+	relics.clear()
+	_refresh_synergies()
 	_rebuild_stats()
 	state.max_health = player_stats.max_health
 	state.health = state.max_health
@@ -55,6 +65,7 @@ func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null, chosen
 	victory = false
 	SaveManager.run = state
 	upgrades_changed.emit()
+	relics_changed.emit()
 
 
 ## Riprende una run salvata: il grafo si rigenera dal seed, il resto arriva dal RunState.
@@ -80,6 +91,12 @@ func resume(saved: RunState, floor_config: FloorConfig = null) -> bool:
 		var found: UpgradeData = _upgrade_by_id(StringName(id))
 		if found != null:
 			upgrades.append(found)
+	relics.clear()
+	for id: String in state.relic_ids:
+		var relic: RelicData = Relics.catalog.relic_by_id(StringName(id))
+		if relic != null:
+			relics.append(relic)
+	_refresh_synergies()
 	_rebuild_stats()
 	state.max_health = maxi(state.max_health, 1)
 	state.health = clampi(state.health, 1, state.max_health)
@@ -89,6 +106,7 @@ func resume(saved: RunState, floor_config: FloorConfig = null) -> bool:
 	victory = false
 	SaveManager.run = state
 	upgrades_changed.emit()
+	relics_changed.emit()
 	currency_changed.emit(state.currency)
 	return true
 
@@ -235,9 +253,72 @@ func apply_upgrade(upgrade: UpgradeData) -> void:
 	state.upgrade_ids.append(String(upgrade.id))
 	var old_max: int = player_stats.max_health
 	_rebuild_stats()
-	if player_stats.max_health != old_max:
-		add_max_health(player_stats.max_health - old_max)
+	_sync_max_health(old_max)
 	upgrades_changed.emit()
+
+
+## Reliquie proponibili: quelle non ancora possedute, in ordine casuale (RNG della stanza).
+func relic_offer(rng: RandomNumberGenerator, count: int) -> Array[RelicData]:
+	var pool: Array[RelicData] = []
+	for r: RelicData in Relics.catalog.relics:
+		if not has_relic(r):
+			pool.append(r)
+	var offer: Array[RelicData] = []
+	while offer.size() < count and not pool.is_empty():
+		var index: int = rng.randi_range(0, pool.size() - 1)
+		offer.append(pool[index])
+		pool.remove_at(index)
+	return offer
+
+
+func has_relic(relic: RelicData) -> bool:
+	return state.relic_ids.has(String(relic.id))
+
+
+func add_relic(relic: RelicData) -> void:
+	if has_relic(relic):
+		return
+	relics.append(relic)
+	state.relic_ids.append(String(relic.id))
+	var before: Array[SynergyData] = synergies.duplicate()
+	_refresh_synergies()
+	var old_max: int = player_stats.max_health
+	_rebuild_stats()
+	_sync_max_health(old_max)
+	relics_changed.emit()
+	for s: SynergyData in synergies:
+		if not before.has(s):
+			synergy_activated.emit(s)
+
+
+## Quante reliquie possedute hanno l'etichetta `tag`.
+func tag_count(tag: StringName) -> int:
+	var n: int = 0
+	for r: RelicData in relics:
+		if r.tags.has(tag):
+			n += 1
+	return n
+
+
+func _refresh_synergies() -> void:
+	synergies.clear()
+	effects.clear()
+	for r: RelicData in relics:
+		effects.append_array(r.effects)
+	for s: SynergyData in Relics.catalog.synergies:
+		if tag_count(s.tag) >= s.required:
+			synergies.append(s)
+			effects.append_array(s.effects)
+
+
+## Gli HP massimi cambiati da Benedizioni o reliquie: un aumento cura della stessa quantità,
+## una diminuzione non può mai uccidere.
+func _sync_max_health(old_max: int) -> void:
+	var diff: int = player_stats.max_health - old_max
+	if diff == 0:
+		return
+	state.max_health = maxi(1, state.max_health + diff)
+	state.health = clampi(state.health + maxi(diff, 0), 1, state.max_health)
 
 
 func finish(won: bool) -> void:
@@ -259,6 +340,7 @@ func summary_lines() -> PackedStringArray:
 	lines.append("Stanze superate: %d" % state.rooms_cleared)
 	lines.append("Nemici sconfitti: %d" % state.kills)
 	lines.append("Benedizioni: %d" % state.upgrade_ids.size())
+	lines.append("Reliquie: %d" % state.relic_ids.size())
 	var total: int = int(state.elapsed_seconds)
 	lines.append("Tempo: %d:%02d" % [floori(total / 60.0), total % 60])
 	lines.append("Seed: %d" % state.run_seed)
@@ -271,6 +353,10 @@ func _rebuild_stats() -> void:
 	Meta.apply_upgrades(player_stats)
 	for u: UpgradeData in upgrades:
 		u.apply_to(player_stats)
+	for r: RelicData in relics:
+		r.apply_to(player_stats)
+	for s: SynergyData in synergies:
+		s.apply_to(player_stats)
 
 
 func _upgrade_by_id(id: StringName) -> UpgradeData:

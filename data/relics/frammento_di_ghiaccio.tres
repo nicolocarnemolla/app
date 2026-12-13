@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/gelo.tres" id="s0_gelo"]
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 0
+chance = 0.3
+cooldown = 0.0
+action = 3
+amount = 1
+count = 6
+radius = 48.0
+duration = 1.0
+at_target = false
+status = ExtResource("s0_gelo")
+color = Color(0.5, 0.85, 1, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"frammento_di_ghiaccio"
+title = "Frammento di ghiaccio"
+description = "I tuoi colpi hanno il 30% di probabilità di congelare il nemico (lo rallenta)."
+color = Color(0.5, 0.85, 1, 1)
+icon = &"frost"
+tags = Array[StringName]([&"Gelo"])
+modifiers = Array[ExtResource("2_mod")]([])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])

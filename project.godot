@@ -21,6 +21,7 @@ Pools="*res://core/pools.gd"
 Audio="*res://core/audio.gd"
 Meta="*res://core/meta.gd"
 Run="*res://core/run.gd"
+Relics="*res://core/relics.gd"
 
 [debug]
 

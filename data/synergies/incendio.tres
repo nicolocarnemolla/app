@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SynergyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/synergy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/fuoco.tres" id="s0_fuoco"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"cast_damage"
+multiply = 1.0
+add = 1
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 0
+chance = 0.15
+cooldown = 0.0
+action = 3
+amount = 1
+count = 6
+radius = 48.0
+duration = 1.0
+at_target = false
+status = ExtResource("s0_fuoco")
+color = Color(1, 0.55, 0.2, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"incendio"
+title = "Incendio"
+description = "Fuoco: +1 danno all'abilità speciale e i colpi incendiano più spesso."
+tag = &"Fuoco"
+required = 2
+color = Color(1, 0.55, 0.2, 1)
+icon = &"ember"
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0")])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])

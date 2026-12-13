@@ -39,6 +39,8 @@ var _buffer_left: float = 0.0
 var _dodge_cooldown_left: float = 0.0
 var _cast_cooldown_left: float = 0.0
 var _invulnerable_left: float = 0.0
+## Scudo concesso dalle reliquie: invulnerabilità con una bolla visibile.
+var _shield_left: float = 0.0
 var _dodge_dir: Vector2 = Vector2.DOWN
 var _ghost_left: float = 0.0
 var _cast_released: bool = false
@@ -70,7 +72,19 @@ func is_dead() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return state == State.DODGE or _invulnerable_left > 0.0 or state == State.DEAD or not hurtbox.enabled
+	return state == State.DODGE or _invulnerable_left > 0.0 or _shield_left > 0.0 or state == State.DEAD or not hurtbox.enabled
+
+
+func has_shield() -> bool:
+	return _shield_left > 0.0
+
+
+## Scudo delle reliquie: intoccabile per `duration` secondi.
+func grant_shield(duration: float) -> void:
+	if state == State.DEAD:
+		return
+	_shield_left = maxf(_shield_left, duration)
+	queue_redraw()
 
 
 ## 0 = magia pronta, 1 = appena lanciata.
@@ -142,6 +156,9 @@ func _tick_timers(delta: float) -> void:
 	_dodge_cooldown_left = maxf(0.0, _dodge_cooldown_left - delta)
 	_cast_cooldown_left = maxf(0.0, _cast_cooldown_left - delta)
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
+	if _shield_left > 0.0:
+		_shield_left = maxf(0.0, _shield_left - delta)
+		queue_redraw()
 	_buffer_left = maxf(0.0, _buffer_left - delta)
 	if _buffer_left <= 0.0:
 		_buffered_action = &""
@@ -341,6 +358,7 @@ func _start_dodge() -> void:
 	knockback.clear()
 	sprite.play_dir(&"walk", facing_name(), stats.dodge_duration, true)
 	Audio.play(Audio.DODGE)
+	Game.player_dodged.emit()
 
 
 func _update_dodge(delta: float) -> void:
@@ -369,6 +387,7 @@ func _launch_bolt() -> void:
 	_fire(stats.bolt_count, stats.bolt_spread_degrees, stats.bolt_speed, stats.cast_damage, stats.bolt_knockback, stats.bolt_lifetime, stats.bolt_pierce, stats.bolt_look)
 	Audio.play(Audio.CAST)
 	Game.shake(Game.feel.shake_on_cast)
+	Game.player_cast.emit()
 
 
 ## Proiettili a ventaglio nella direzione in cui guarda Samuele (in pool).
@@ -381,6 +400,8 @@ func _fire(count: int, spread_degrees: float, speed: float, dmg: int, kb: float,
 		var bolt: MagicBolt = Pools.acquire(BOLT_SCENE) as MagicBolt
 		bolt.pierce = pierce
 		bolt.look = look
+		bolt.procs = true
+		bolt.status = null
 		bolt.launch(origin, facing.rotated(angle), speed, dmg, kb, lifetime, self)
 
 
@@ -412,6 +433,7 @@ func _on_hit_received(hit: HitData) -> void:
 	Audio.play(Audio.PLAYER_HURT)
 	if not health.is_dead:
 		_enter_state(State.HURT)
+		Game.player_hurt.emit(dealt)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
@@ -434,6 +456,16 @@ func _update_invulnerability_visual() -> void:
 		sprite.modulate.a = 0.75
 	else:
 		sprite.modulate.a = 1.0
+
+
+func _draw() -> void:
+	if _shield_left <= 0.0:
+		return
+	var fade: float = clampf(_shield_left / 0.4, 0.0, 1.0)
+	var center: Vector2 = Vector2(0.0, -stats.attack_origin_height + 2.0)
+	var pulse: float = sin(Time.get_ticks_msec() * 0.012) * 1.5
+	draw_circle(center, 20.0 + pulse, Color(0.55, 0.75, 1.0, 0.18 * fade))
+	draw_arc(center, 20.0 + pulse, 0.0, TAU, 28, Color(0.75, 0.9, 1.0, 0.8 * fade), 1.5)
 
 
 ## Arco dell'hitbox orientato verso destra: il nodo SlashHitbox viene ruotato verso `facing`.

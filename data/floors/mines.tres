@@ -36,6 +36,7 @@
 [resource]
 script = ExtResource("1_script")
 biome_name = "Gli Abissi di Dun Khezar"
+reward_weight_relic = 0.1
 depth = 6
 victory_title = "La Forgia si è spenta"
 tile_theme = ExtResource("6_tiles")

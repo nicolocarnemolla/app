@@ -36,6 +36,7 @@
 [resource]
 script = ExtResource("1_script")
 biome_name = "La Torre di Ash-Vorath"
+reward_weight_relic = 0.1
 depth = 6
 victory_title = "Ash-Vorath è caduta"
 tile_theme = ExtResource("6_tiles")

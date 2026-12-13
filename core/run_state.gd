@@ -14,6 +14,7 @@ var room_index: int = 0
 var current_node: int = 0
 var path: Array[int] = []
 var upgrade_ids: Array[String] = []
+var relic_ids: Array[String] = []
 var rooms_cleared: int = 0
 var kills: int = 0
 var elapsed_seconds: float = 0.0
@@ -34,6 +35,7 @@ func to_dict() -> Dictionary:
 		"current_node": current_node,
 		"path": path,
 		"upgrade_ids": upgrade_ids,
+		"relic_ids": relic_ids,
 		"rooms_cleared": rooms_cleared,
 		"kills": kills,
 		"elapsed_seconds": elapsed_seconds,
@@ -59,6 +61,9 @@ static func from_dict(data: Dictionary) -> RunState:
 	var raw_upgrades: Array = data.get("upgrade_ids", [])
 	for item: Variant in raw_upgrades:
 		state.upgrade_ids.append(str(item))
+	var raw_relics: Array = data.get("relic_ids", [])
+	for item: Variant in raw_relics:
+		state.relic_ids.append(str(item))
 	state.rooms_cleared = _int(data, "rooms_cleared")
 	state.kills = _int(data, "kills")
 	state.elapsed_seconds = data.get("elapsed_seconds", 0.0)

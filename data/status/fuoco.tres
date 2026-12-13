@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/status_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fuoco"
+title = "Bruciatura"
+color = Color(1, 0.55, 0.15, 1)
+duration = 3.0
+tick_damage = 1
+tick_interval = 1.0
+slow = 0.0
+stun_time = 0.0
+max_stacks = 1

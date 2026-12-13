@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 4
+chance = 1.0
+cooldown = 0.0
+action = 5
+amount = 1
+count = 6
+radius = 48.0
+duration = 0.8
+at_target = false
+color = Color(0.6, 0.7, 1, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"sigillo_arcano"
+title = "Sigillo arcano"
+description = "Usando l'abilità speciale sei protetto da uno scudo per 0,8 secondi."
+color = Color(0.6, 0.7, 1, 1)
+icon = &"shield"
+tags = Array[StringName]([])
+modifiers = Array[ExtResource("2_mod")]([])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])

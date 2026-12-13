@@ -6,6 +6,7 @@ const HIT_SPARK: PackedScene = preload("res://fx/HitSpark.tscn")
 const DAMAGE_NUMBER: PackedScene = preload("res://fx/DamageNumber.tscn")
 const DODGE_GHOST: PackedScene = preload("res://fx/DodgeGhost.tscn")
 const SPAWN_EFFECT: PackedScene = preload("res://fx/SpawnEffect.tscn")
+const NOVA_EFFECT: PackedScene = preload("res://fx/NovaEffect.tscn")
 
 const ENEMY_DAMAGE_COLOR: Color = Color(1, 1, 1, 1)
 const PLAYER_DAMAGE_COLOR: Color = Color(1, 0.35, 0.3, 1)
@@ -37,3 +38,8 @@ static func dodge_ghost(tex: Texture2D, at: Vector2, sprite_offset: Vector2) -> 
 static func spawn_effect(at: Vector2, duration: float) -> void:
 	var effect: SpawnEffect = Pools.acquire(SPAWN_EFFECT) as SpawnEffect
 	effect.play(at, duration)
+
+
+static func nova(at: Vector2, radius: float, color: Color) -> void:
+	var effect: NovaEffect = Pools.acquire(NOVA_EFFECT) as NovaEffect
+	effect.play(at, radius, color)

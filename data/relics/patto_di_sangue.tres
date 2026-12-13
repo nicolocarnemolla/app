@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"attack_damage"
+multiply = 1.0
+add = 1
+
+[sub_resource type="Resource" id="Mod1"]
+script = ExtResource("2_mod")
+stat = &"combo_finisher_damage"
+multiply = 1.0
+add = 1
+
+[sub_resource type="Resource" id="Mod2"]
+script = ExtResource("2_mod")
+stat = &"max_health"
+multiply = 1.0
+add = -1
+
+[resource]
+script = ExtResource("1_script")
+id = &"patto_di_sangue"
+title = "Patto di sangue"
+description = "+1 danno all'attacco base, ma 1 cuore massimo in meno."
+color = Color(0.95, 0.25, 0.3, 1)
+icon = &"blood"
+tags = Array[StringName]([&"Sangue"])
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1"), SubResource("Mod2")])
+effects = Array[ExtResource("3_effect")]([])

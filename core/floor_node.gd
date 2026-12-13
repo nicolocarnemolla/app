@@ -6,6 +6,7 @@ const REWARD_NONE: StringName = &"none"
 const REWARD_UPGRADE: StringName = &"upgrade"
 const REWARD_HEAL: StringName = &"heal"
 const REWARD_MAX_HP: StringName = &"max_hp"
+const REWARD_RELIC: StringName = &"relic"
 
 var id: int = 0
 var depth: int = 0

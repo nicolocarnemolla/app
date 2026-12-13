@@ -11,6 +11,8 @@ extends Resource
 @export var contact_knockback: float = 160.0
 @export var intro_time: float = 1.4
 @export var attack_cooldown: float = 0.45
+## Durata dello stordimento subito dagli stati alterati (frazione di quella dei nemici).
+@export_range(0.0, 1.0) var stun_multiplier: float = 0.35
 
 @export_group("Fase 2")
 ## Sotto questa frazione di vita inizia la fase 2.

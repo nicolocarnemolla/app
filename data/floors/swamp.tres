@@ -36,6 +36,7 @@
 [resource]
 script = ExtResource("1_script")
 biome_name = "Le Paludi di Nebbiascura"
+reward_weight_relic = 0.1
 depth = 6
 victory_title = "Le nebbie si diradano"
 tile_theme = ExtResource("6_tiles")

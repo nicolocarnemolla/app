@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/veleno.tres" id="s0_veleno"]
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 1
+chance = 1.0
+cooldown = 0.4
+action = 1
+amount = 0
+count = 6
+radius = 48.0
+duration = 1.0
+at_target = true
+status = ExtResource("s0_veleno")
+color = Color(0.55, 0.95, 0.3, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"fiala_di_cicuta"
+title = "Fiala di cicuta"
+description = "I nemici uccisi rilasciano una nube che avvelena chi è vicino."
+color = Color(0.55, 0.95, 0.3, 1)
+icon = &"poison"
+tags = Array[StringName]([&"Veleno"])
+modifiers = Array[ExtResource("2_mod")]([])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SynergyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/synergy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"move_speed"
+multiply = 1.06
+add = 0.0
+
+[sub_resource type="Resource" id="Mod1"]
+script = ExtResource("2_mod")
+stat = &"cast_cooldown"
+multiply = 0.8
+add = 0.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"occhio_del_ciclone"
+title = "Occhio del ciclone"
+description = "Tempesta: più veloce e l'abilità speciale si ricarica il 20% prima."
+tag = &"Tempesta"
+required = 2
+color = Color(1, 0.92, 0.35, 1)
+icon = &"storm"
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1")])
+effects = Array[ExtResource("3_effect")]([])

@@ -13,6 +13,8 @@ extends CanvasLayer
 
 var boss_bar: BossBar
 var currency: CurrencyLabel
+## Icone delle reliquie possedute (sotto le Braci).
+var relic_row: HFlowContainer
 
 var _banner_tween: Tween
 
@@ -26,6 +28,13 @@ func _ready() -> void:
 	currency = CurrencyLabel.new()
 	currency.position = Vector2(12, 34)
 	$Root.add_child(currency)
+	relic_row = HFlowContainer.new()
+	relic_row.position = Vector2(10, 56)
+	relic_row.size = Vector2(190, 40)
+	relic_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	relic_row.add_theme_constant_override(&"h_separation", 2)
+	relic_row.add_theme_constant_override(&"v_separation", 2)
+	$Root.add_child(relic_row)
 
 
 func _process(_delta: float) -> void:
@@ -46,6 +55,29 @@ func set_room_label(text: String) -> void:
 ## Braci raccolte nella run.
 func set_currency(amount: int) -> void:
 	currency.set_amount(amount)
+
+
+## Reliquie possedute: un'icona ciascuna; quelle che partecipano a una sinergia attiva hanno un riquadro.
+func set_relics(relics: Array[RelicData], synergies: Array[SynergyData]) -> void:
+	for child: Node in relic_row.get_children():
+		child.queue_free()
+	for relic: RelicData in relics:
+		var holder: PanelContainer = PanelContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0.35)
+		for synergy: SynergyData in synergies:
+			if relic.tags.has(synergy.tag):
+				style.border_color = synergy.color
+				style.set_border_width_all(1)
+		holder.add_theme_stylebox_override(&"panel", style)
+		var view: IconView = IconView.new()
+		view.icon = relic.icon
+		view.color = relic.color
+		view.custom_minimum_size = Vector2(18, 18)
+		view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(view)
+		relic_row.add_child(holder)
 
 
 func show_wave(wave_number: int, total: int) -> void:

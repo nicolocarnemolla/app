@@ -7,3 +7,7 @@ var damage: int = 1
 var knockback: Vector2 = Vector2.ZERO
 var source_position: Vector2 = Vector2.ZERO
 var source: Node = null
+## Falso per i colpi generati dalle reliquie: non fanno scattare altri effetti "a colpo".
+var procs: bool = true
+## Stato alterato applicato al bersaglio (facoltativo).
+var status: StatusData = null

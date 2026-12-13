@@ -36,6 +36,7 @@
 [resource]
 script = ExtResource("1_script")
 biome_name = "Le Cripte di Vel-Anor"
+reward_weight_relic = 0.1
 depth = 6
 victory_title = "Le Cripte sono libere"
 tile_theme = ExtResource("6_tiles")

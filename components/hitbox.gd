@@ -14,6 +14,9 @@ signal hit_landed(hurtbox: Hurtbox, hit: HitData)
 var knockback_direction: Vector2 = Vector2.ZERO
 ## Chi infligge il colpo.
 var source: Node = null
+## Vedi HitData.procs e HitData.status.
+var procs: bool = true
+var status: StatusData = null
 var active: bool = false:
 	set(value):
 		if value and not active:
@@ -50,6 +53,8 @@ func _make_hit(hurtbox: Hurtbox) -> HitData:
 	hit.damage = damage
 	hit.source = source if source != null else self
 	hit.source_position = global_position
+	hit.procs = procs
+	hit.status = status
 	var dir: Vector2 = knockback_direction
 	if dir == Vector2.ZERO:
 		dir = global_position.direction_to(hurtbox.global_position)

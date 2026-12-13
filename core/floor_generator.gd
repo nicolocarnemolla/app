@@ -50,7 +50,7 @@ static func _assign_content(node: FloorNode, config: FloorConfig, rng: RandomNum
 			node.encounter_index = _pick_encounter(node.depth, config, rng)
 			node.reward = FloorNode.REWARD_UPGRADE if node.depth == 0 else _pick_reward(config, rng)
 		RoomTemplate.KIND_TREASURE:
-			node.reward = FloorNode.REWARD_UPGRADE
+			node.reward = FloorNode.REWARD_RELIC
 		_:
 			node.reward = FloorNode.REWARD_NONE
 
@@ -73,13 +73,17 @@ static func _pick_encounter(depth: int, config: FloorConfig, rng: RandomNumberGe
 
 
 static func _pick_reward(config: FloorConfig, rng: RandomNumberGenerator) -> StringName:
-	var total: float = config.reward_weight_upgrade + config.reward_weight_heal + config.reward_weight_max_hp
+	var total: float = config.reward_weight_upgrade + config.reward_weight_heal + config.reward_weight_max_hp + config.reward_weight_relic
 	var roll: float = rng.randf() * total
 	if roll < config.reward_weight_upgrade:
 		return FloorNode.REWARD_UPGRADE
-	if roll < config.reward_weight_upgrade + config.reward_weight_heal:
+	roll -= config.reward_weight_upgrade
+	if roll < config.reward_weight_heal:
 		return FloorNode.REWARD_HEAL
-	return FloorNode.REWARD_MAX_HP
+	roll -= config.reward_weight_heal
+	if roll < config.reward_weight_max_hp:
+		return FloorNode.REWARD_MAX_HP
+	return FloorNode.REWARD_RELIC
 
 
 ## Collega due livelli senza incroci: ogni nodo ha almeno un'uscita e ogni nodo successivo almeno un'entrata.

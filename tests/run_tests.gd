@@ -1,5 +1,5 @@
 extends Node
-## Test automatici di M1 + M2 + M3 (senza grafica):
+## Test automatici di M1 + M2 + M3 + M4 (senza grafica):
 ##   godot --headless --path . res://tests/TestRunner.tscn
 ## Esce con codice 0 se tutti i test passano, 1 altrimenti.
 
@@ -135,6 +135,9 @@ func _run_all() -> void:
 	await _test_hub()
 	print("== Test M4 ==")
 	await _test_campaign()
+	await _test_status_effects()
+	_test_relic_catalog()
+	await _test_relics()
 	SaveManager.reset_all()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
 	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
@@ -995,6 +998,7 @@ func _test_campaign() -> void:
 	room.boss.health.take_damage(999)
 	await get_tree().create_timer(2.4, true, false, true).timeout
 	_check(not Run.finished and room.passage != null and not room.end_screen.shown, "battuto il boss (non finale) compare il Passaggio, la run continua")
+	_check(room.reward_pickup != null and room.reward_pickup.reward == FloorNode.REWARD_RELIC, "il boss lascia una reliquia")
 	_check(Run.state.room_cleared and SaveManager.load_run().room_cleared, "il bioma superato è salvato")
 	var crypts_graph: String = _graph_signature(Run.nodes)
 	room.player.global_position = room.passage.global_position
@@ -1013,4 +1017,201 @@ func _test_campaign() -> void:
 	_check(saved.floor_index == 1 and Run.resume(saved) and Run.config.resource_path.ends_with("forest.tres") and _graph_signature(Run.nodes) == forest_graph, "la ripresa rigenera lo stesso piano del bioma corrente")
 	Run.state.floor_index = Run.biome_count() - 1
 	_check(Run.is_last_biome(), "l'ultimo bioma è quello della vittoria")
+	SaveManager.reset_all()
+
+
+func _status(id: String) -> StatusData:
+	return load("res://data/status/%s.tres" % id) as StatusData
+
+
+func _relic(id: StringName) -> RelicData:
+	return Relics.catalog.relic_by_id(id)
+
+
+## Colpo di Samuele (fa scattare gli effetti "a colpo").
+func _player_hit(room: Room, damage: int) -> HitData:
+	var hit: HitData = _hit(damage)
+	hit.source = room.player
+	return hit
+
+
+func _test_status_effects() -> void:
+	print("[Stati alterati]")
+	SaveManager.reset_all()
+	var room: Room = await _load_room()
+	room.player.hurtbox.enabled = false
+	var center: Vector2 = room.feature_position()
+	var burning: EnemyBase = await _spawn_skeleton(room, center + Vector2(60, 0))
+	var hp: int = burning.health.current
+	burning.status.apply(_status("fuoco"))
+	_check(burning.status.has_status(&"fuoco") and burning.sprite.modulate != Color.WHITE, "fuoco applicato: il nemico è tinto")
+	await _seconds(1.1)
+	_check(burning.health.current == hp - 1, "il fuoco brucia a intervalli")
+	await _seconds(2.2)
+	_check(not burning.status.has_status(&"fuoco") and burning.sprite.modulate.r >= 0.99, "lo stato scade e la tinta sparisce")
+	var poisoned: EnemyBase = await _spawn_skeleton(room, center + Vector2(-60, 0))
+	for i: int in 5:
+		poisoned.status.apply(_status("veleno"))
+	_check(poisoned.status.stacks_of(&"veleno") == 3, "il veleno si cumula fino a 3")
+	await _seconds(1.3)
+	_check(poisoned.is_dead(), "3 cumuli di veleno uccidono uno scheletro (3 HP)")
+	var frozen: EnemyBase = await _spawn_skeleton(room, center + Vector2(0, 60))
+	frozen.status.apply(_status("gelo"))
+	_check(is_equal_approx(frozen.status.speed_multiplier(), 0.5), "il gelo dimezza la velocità")
+	frozen.status.apply(_status("fulmine"))
+	var frozen_time: float = frozen._state_time
+	await _seconds(0.3)
+	_check(frozen.status.is_stunned() and frozen.status.speed_multiplier() == 0.0 and frozen._state_time == frozen_time, "la scossa stordisce: il nemico si ferma")
+	await _seconds(0.6)
+	_check(not frozen.status.is_stunned(), "lo stordimento finisce")
+	var hit: HitData = _hit(1)
+	hit.status = _status("veleno")
+	frozen.hurtbox.receive_hit(hit)
+	_check(frozen.status.has_status(&"veleno"), "un colpo può portare uno stato alterato")
+	room.waves.stop()
+
+
+func _test_relic_catalog() -> void:
+	print("[Catalogo delle reliquie]")
+	var catalog: RelicCatalog = Relics.catalog
+	var ids: Dictionary[StringName, bool] = {}
+	var valid: bool = true
+	var with_effects: int = 0
+	for r: RelicData in catalog.relics:
+		ids[r.id] = true
+		valid = valid and r.title != "" and r.description != "" and (not r.effects.is_empty() or not r.modifiers.is_empty())
+		valid = valid and PixelIcons.PATTERNS.has(r.icon)
+		if not r.effects.is_empty():
+			with_effects += 1
+		for e: RelicEffect in r.effects:
+			if e.action == RelicEffect.Action.STATUS:
+				valid = valid and e.status != null
+	_check(catalog.relics.size() == 30 and ids.size() == 30, "30 reliquie con id diversi")
+	_check(valid, "ogni reliquia ha titolo, descrizione, icona ed effetti o modificatori")
+	_check(with_effects >= 20, "%d reliquie hanno effetti a innesco" % with_effects)
+	var tags_ok: bool = catalog.synergies.size() == 6
+	for s: SynergyData in catalog.synergies:
+		var n: int = 0
+		for r: RelicData in catalog.relics:
+			if r.tags.has(s.tag):
+				n += 1
+		tags_ok = tags_ok and n >= s.required and n == 3
+	_check(tags_ok, "6 sinergie, 3 reliquie per etichetta")
+
+
+func _test_relics() -> void:
+	print("[Reliquie e sinergie]")
+	SaveManager.reset_all()
+	Run.start_new_run(TEST_SEED)
+	var speed: float = Run.player_stats.move_speed
+	Run.add_relic(_relic(&"stivali_alati"))
+	_check(Run.player_stats.move_speed > speed and Run.has_relic(_relic(&"stivali_alati")), "Stivali alati: più veloce")
+	var max_hp: int = Run.state.max_health
+	Run.add_relic(_relic(&"ampolla_di_vita"))
+	_check(Run.state.max_health == max_hp + 2 and Run.state.health == max_hp + 2, "Ampolla di vita: +2 cuori")
+	Run.state.health = 1
+	Run.add_relic(_relic(&"patto_di_sangue"))
+	_check(Run.state.max_health == max_hp + 1 and Run.state.health == 1 and Run.player_stats.attack_damage == Run.class_data.stats.attack_damage + 1, "Patto di sangue: +1 danno, -1 cuore (senza mai uccidere)")
+	var activated: Array[SynergyData] = []
+	var on_synergy: Callable = func(s: SynergyData) -> void: activated.append(s)
+	Run.synergy_activated.connect(on_synergy)
+	var cast_damage: int = Run.player_stats.cast_damage
+	Run.add_relic(_relic(&"brace_eterna"))
+	_check(Run.synergies.is_empty(), "una sola reliquia di Fuoco non basta")
+	Run.add_relic(_relic(&"cuore_di_magma"))
+	Run.synergy_activated.disconnect(on_synergy)
+	_check(activated.size() == 1 and activated[0].id == &"incendio" and Run.synergies.size() == 1, "due reliquie di Fuoco attivano la sinergia Incendio")
+	_check(Run.player_stats.cast_damage == cast_damage + 1, "Incendio: +1 danno all'abilità speciale")
+	var offer_ok: bool = true
+	for i: int in 20:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = i
+		var offer: Array[RelicData] = Run.relic_offer(rng, 3)
+		offer_ok = offer_ok and offer.size() == 3
+		for r: RelicData in offer:
+			offer_ok = offer_ok and not Run.has_relic(r)
+	_check(offer_ok, "le offerte non ripropongono reliquie già possedute")
+	# Salvataggio e ripresa conservano reliquie e sinergie.
+	SaveManager.save_run()
+	Run.active = false
+	var saved: RunState = SaveManager.load_run()
+	_check(Run.resume(saved) and Run.relics.size() == 5 and Run.synergies.size() == 1 and Run.player_stats.cast_damage == cast_damage + 1, "la ripresa ripristina reliquie e sinergie")
+
+	# Effetti a innesco in una stanza vera.
+	var room: Room = await _load_room()
+	room.player.hurtbox.enabled = false
+	var center: Vector2 = room.feature_position()
+	_check(room.hud.relic_row.get_child_count() == 0, "HUD: nessuna reliquia a inizio run")
+	Run.add_relic(_relic(&"cuore_di_magma"))
+	await _frames(1)
+	_check(room.hud.relic_row.get_child_count() == 1, "HUD: l'icona della reliquia compare")
+	var first: EnemyBase = await _spawn_skeleton(room, center + Vector2(70, 0))
+	var second: EnemyBase = await _spawn_skeleton(room, center + Vector2(90, 0))
+	var hp: int = second.health.current
+	first.hurtbox.receive_hit(_player_hit(room, 99))
+	_check(first.is_dead() and second.status.has_status(&"fuoco") and second.health.current == hp - 1, "Cuore di magma: l'uccisione esplode e incendia i vicini")
+	# Effetto "a colpo" con probabilità piena (reliquia di prova).
+	var test_relic: RelicData = RelicData.new()
+	test_relic.id = &"prova"
+	var effect: RelicEffect = RelicEffect.new()
+	effect.trigger = RelicEffect.Trigger.HIT
+	effect.action = RelicEffect.Action.STATUS
+	effect.status = _status("gelo")
+	test_relic.effects.append(effect)
+	Run.add_relic(test_relic)
+	var target: EnemyBase = await _spawn_skeleton(room, center + Vector2(-80, 0))
+	var no_proc: HitData = _player_hit(room, 0)
+	no_proc.damage = 1
+	no_proc.procs = false
+	target.hurtbox.receive_hit(no_proc)
+	_check(not target.status.has_status(&"gelo"), "i colpi delle reliquie non fanno scattare altri effetti")
+	await _seconds(target.data.stun_time + 0.05)
+	target.hurtbox.receive_hit(_player_hit(room, 1))
+	_check(target.status.has_status(&"gelo"), "un colpo di Samuele fa scattare l'effetto")
+	# Schivata: anello di pugnali.
+	Run.add_relic(_relic(&"pugnali_nascosti"))
+	await _seconds(0.4)
+	var before: int = _player_bolts().size()
+	await _tap(&"dodge")
+	await _frames(2)
+	var daggers: int = 0
+	for bolt: MagicBolt in _player_bolts():
+		if not bolt.procs:
+			daggers += 1
+	_check(_player_bolts().size() - before == 4 and daggers == 4, "Pugnali nascosti: la schivata lancia 4 pugnali")
+	# Pausa: elenco di reliquie e sinergie.
+	room.pause_menu.open()
+	room.pause_menu.show_relics()
+	await get_tree().process_frame
+	var lines: int = room.pause_menu.relics_list.get_child_count()
+	_check(room.pause_menu.relics_panel.visible and lines == Run.relics.size() + 1 + Relics.catalog.synergies.size(), "il menu di pausa elenca reliquie e sinergie")
+	room.pause_menu.close()
+	room.waves.stop()
+
+	# Ricompensa: scelta di una reliquia fra 3.
+	var count: int = Run.relics.size()
+	room._on_reward_collected(FloorNode.REWARD_RELIC)
+	_check(room.upgrade_choice.shown and room.upgrade_choice.cards.size() == 3 and get_tree().paused, "la ricompensa Reliquia propone 3 reliquie")
+	room.upgrade_choice.pick_index(0)
+	await _frames(2)
+	_check(Run.relics.size() == count + 1 and not get_tree().paused and room.doors.all(func(d: Door) -> bool: return d.is_open), "scelta la reliquia, le porte si aprono")
+
+	# Scudo all'ingresso della stanza.
+	Run.start_new_run(TEST_SEED)
+	Run.add_relic(_relic(&"velo_d_ombra"))
+	var previous: Node = get_tree().current_scene
+	get_tree().change_scene_to_file(ROOM_SCENE)
+	var shielded: Room = await _wait_new_room(previous)
+	_check(shielded.player.has_shield() and shielded.player.is_invulnerable(), "Velo d'ombra: scudo all'ingresso della stanza")
+	await _seconds(2.1)
+	_check(not shielded.player.has_shield(), "lo scudo dura 2 secondi")
+	shielded.waves.stop()
+	# Le stanze del tesoro danno una reliquia.
+	var treasure_relic: bool = true
+	for seed_value: int in 30:
+		var nodes: Array[FloorNode] = FloorGenerator.generate(Run.config, RNG.derived(seed_value))
+		for n: FloorNode in nodes:
+			if n.kind == RoomTemplate.KIND_TREASURE:
+				treasure_relic = treasure_relic and n.reward == FloorNode.REWARD_RELIC
+	_check(treasure_relic, "le stanze del tesoro promettono una reliquia")
 	SaveManager.reset_all()

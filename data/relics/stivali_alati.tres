@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"move_speed"
+multiply = 1.12
+add = 0.0
+
+[sub_resource type="Resource" id="Mod1"]
+script = ExtResource("2_mod")
+stat = &"dodge_cooldown"
+multiply = 0.85
+add = 0.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"stivali_alati"
+title = "Stivali alati"
+description = "Ti muovi più veloce e la schivata si ricarica prima."
+color = Color(0.7, 0.95, 0.85, 1)
+icon = &"relic"
+tags = Array[StringName]([])
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1")])
+effects = Array[ExtResource("3_effect")]([])

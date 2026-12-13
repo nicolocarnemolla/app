@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/status_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gelo"
+title = "Gelo"
+color = Color(0.5, 0.85, 1, 1)
+duration = 2.5
+tick_damage = 0
+tick_interval = 1.0
+slow = 0.5
+stun_time = 0.0
+max_stacks = 1

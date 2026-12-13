@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SynergyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/synergy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/veleno.tres" id="s0_veleno"]
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 0
+chance = 0.2
+cooldown = 0.0
+action = 3
+amount = 1
+count = 6
+radius = 48.0
+duration = 1.0
+at_target = false
+status = ExtResource("s0_veleno")
+color = Color(0.55, 0.95, 0.3, 1)
+
+[sub_resource type="Resource" id="Eff1"]
+script = ExtResource("3_effect")
+trigger = 1
+chance = 1.0
+cooldown = 0.3
+action = 1
+amount = 0
+count = 6
+radius = 40.0
+duration = 1.0
+at_target = true
+status = ExtResource("s0_veleno")
+color = Color(0.55, 0.95, 0.3, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"pestilenza"
+title = "Pestilenza"
+description = "Veleno: i colpi avvelenano più spesso e il veleno si diffonde alla morte."
+tag = &"Veleno"
+required = 2
+color = Color(0.55, 0.95, 0.3, 1)
+icon = &"poison"
+modifiers = Array[ExtResource("2_mod")]([])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0"), SubResource("Eff1")])

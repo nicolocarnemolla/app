@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"max_health"
+multiply = 1.0
+add = 2
+
+[resource]
+script = ExtResource("1_script")
+id = &"ampolla_di_vita"
+title = "Ampolla di vita"
+description = "+2 cuori massimi."
+color = Color(1, 0.45, 0.55, 1)
+icon = &"max_hp"
+tags = Array[StringName]([])
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0")])
+effects = Array[ExtResource("3_effect")]([])

@@ -85,9 +85,14 @@ func _ready() -> void:
 	hud.set_currency(Run.state.currency)
 	end_timer.timeout.connect(_show_end_screen)
 	upgrade_choice.chosen.connect(_on_upgrade_chosen)
+	upgrade_choice.relic_chosen.connect(_on_relic_chosen)
+	Run.relics_changed.connect(_refresh_relics)
+	Run.synergy_activated.connect(_on_synergy_activated)
+	_refresh_relics()
 	fade.faded_out.connect(_on_faded_out)
 
 	_build_doors()
+	Game.room_entered.emit()
 	if Run.state.room_cleared:
 		# Run ripresa dopo aver già superato questa stanza: niente nuova ricompensa.
 		cleared = true
@@ -178,13 +183,25 @@ func _on_boss_died() -> void:
 		Run.finish(true)
 		end_timer.start(Game.feel.end_screen_delay + 0.8)
 		return
-	# Bioma superato: si apre il Passaggio verso il successivo.
+	# Bioma superato: una reliquia in premio e poi il Passaggio verso il bioma successivo.
+	Game.room_cleared.emit()
 	player.input_enabled = true
 	player.hurtbox.enabled = true
 	pause_menu.enabled = true
 	Run.mark_reward_taken()
 	hud.show_banner("%s è caduto" % boss.data.display_name)
-	get_tree().create_timer(1.6).timeout.connect(_spawn_passage)
+	get_tree().create_timer(1.6).timeout.connect(_spawn_boss_rewards)
+
+
+func _spawn_boss_rewards() -> void:
+	if not is_inside_tree():
+		return
+	reward_pickup = RewardPickup.new()
+	reward_pickup.reward = FloorNode.REWARD_RELIC
+	reward_pickup.position = feature_position() + Vector2(0, 52)
+	props.add_child(reward_pickup)
+	reward_pickup.collected.connect(_on_reward_collected)
+	_spawn_passage()
 
 
 func _spawn_passage() -> void:
@@ -216,6 +233,7 @@ func _on_room_cleared() -> void:
 		return
 	cleared = true
 	Run.mark_room_cleared()
+	Game.room_cleared.emit()
 	if node.reward == FloorNode.REWARD_NONE:
 		_open_doors()
 		return
@@ -245,6 +263,13 @@ func _on_reward_collected(reward: StringName) -> void:
 			else:
 				upgrade_choice.show_offer(offer)
 			return
+		FloorNode.REWARD_RELIC:
+			var relics: Array[RelicData] = Run.relic_offer(rng, Relics.catalog.choices)
+			if relics.is_empty():
+				_after_reward()
+			else:
+				upgrade_choice.show_relics(relics)
+			return
 		FloorNode.REWARD_HEAL:
 			player.health.heal(Run.config.heal_amount)
 			Fx.damage_number(at, Run.config.heal_amount, Fx.HEAL_COLOR)
@@ -256,12 +281,40 @@ func _on_reward_collected(reward: StringName) -> void:
 	_open_doors()
 
 
-func _on_upgrade_chosen(upgrade: UpgradeData) -> void:
-	Run.apply_upgrade(upgrade)
+## Dopo la ricompensa: si aprono le porte (nella stanza del boss non ce ne sono: c'è il Passaggio).
+func _after_reward() -> void:
+	if node.kind != RoomTemplate.KIND_BOSS:
+		_open_doors()
+
+
+func _on_relic_chosen(relic: RelicData) -> void:
+	Run.add_relic(relic)
+	_sync_player_stats()
+	hud.show_banner(relic.title)
+	_after_reward()
+	if node.kind == RoomTemplate.KIND_BOSS:
+		SaveManager.save_run()
+
+
+func _sync_player_stats() -> void:
 	player.apply_stats(Run.player_stats)
 	player.health.max_health = Run.state.max_health
 	player.health.current = Run.state.health
 	player.health.health_changed.emit(player.health.current, player.health.max_health)
+
+
+func _refresh_relics() -> void:
+	hud.set_relics(Run.relics, Run.synergies)
+
+
+func _on_synergy_activated(synergy: SynergyData) -> void:
+	# Il banner della reliquia appena presa resta per un attimo, poi arriva quello della sinergia.
+	get_tree().create_timer(1.2).timeout.connect(hud.show_banner.bind("Sinergia: %s" % synergy.title))
+
+
+func _on_upgrade_chosen(upgrade: UpgradeData) -> void:
+	Run.apply_upgrade(upgrade)
+	_sync_player_stats()
 	hud.show_banner(upgrade.title)
 	_open_doors()
 

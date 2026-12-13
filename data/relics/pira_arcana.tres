@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/fuoco.tres" id="s0_fuoco"]
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 4
+chance = 1.0
+cooldown = 0.0
+action = 2
+amount = 1
+count = 6
+radius = 48.0
+duration = 1.0
+at_target = false
+status = ExtResource("s0_fuoco")
+color = Color(1, 0.55, 0.2, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"pira_arcana"
+title = "Pira arcana"
+description = "L'abilità speciale lancia anche un anello di 6 fiammelle."
+color = Color(1, 0.55, 0.2, 1)
+icon = &"ember"
+tags = Array[StringName]([&"Fuoco"])
+modifiers = Array[ExtResource("2_mod")]([])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])

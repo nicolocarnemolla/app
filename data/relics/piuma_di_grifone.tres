@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/relic_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/resources/relic_effect.gd" id="3_effect"]
+[ext_resource type="Resource" path="res://data/status/fulmine.tres" id="s0_fulmine"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"move_speed"
+multiply = 1.08
+add = 0.0
+
+[sub_resource type="Resource" id="Eff0"]
+script = ExtResource("3_effect")
+trigger = 2
+chance = 1.0
+cooldown = 2.0
+action = 1
+amount = 1
+count = 6
+radius = 44.0
+duration = 1.0
+at_target = false
+status = ExtResource("s0_fulmine")
+color = Color(1, 0.92, 0.35, 1)
+
+[resource]
+script = ExtResource("1_script")
+id = &"piuma_di_grifone"
+title = "Piuma di grifone"
+description = "Più veloce. Schivando scateni una scossa intorno a te."
+color = Color(1, 0.92, 0.35, 1)
+icon = &"storm"
+tags = Array[StringName]([&"Tempesta"])
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0")])
+effects = Array[ExtResource("3_effect")]([SubResource("Eff0")])
