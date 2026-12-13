@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/room_data.gd" id="1_room"]
+[ext_resource type="Resource" path="res://data/rooms/test_room_waves.tres" id="2_waves"]
+
+[resource]
+script = ExtResource("1_room")
+tile_size = 32
+size_tiles = Vector2i(40, 22)
+obstacles = Array[Rect2i]([Rect2i(9, 5, 2, 2), Rect2i(29, 5, 2, 2), Rect2i(9, 15, 2, 2), Rect2i(29, 15, 2, 2), Rect2i(19, 4, 2, 1), Rect2i(19, 17, 2, 1)])
+player_spawn = Vector2i(20, 11)
+waves = ExtResource("2_waves")
+floor_variant_chance = 0.08
