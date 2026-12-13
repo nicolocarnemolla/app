@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fx/damage_number.gd" id="1_dmg"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_dmg"]
+font_size = 12
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[node name="DamageNumber" type="Node2D"]
+z_index = 60
+script = ExtResource("1_dmg")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -10.0
+offset_right = 20.0
+offset_bottom = 10.0
+text = "1"
+label_settings = SubResource("LabelSettings_dmg")
+horizontal_alignment = 1
+vertical_alignment = 1
