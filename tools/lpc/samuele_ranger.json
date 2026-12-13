@@ -1,0 +1,19 @@
+{
+  "layers": [
+    {"path": "weapon/ranged/bow/normal/universal/background", "only": ["shoot", "hurt"]},
+    {"path": "weapon/ranged/bow/normal/universal/background", "only": ["walk"], "source_anim": "shoot", "frame": 0},
+    {"path": "body/bodies/male"},
+    {"path": "feet/boots/basic/male", "multiply": [120, 90, 60]},
+    {"path": "legs/pants/male", "multiply": [110, 95, 70]},
+    {"path": "torso/clothes/longsleeve/longsleeve/male", "multiply": [90, 140, 80]},
+    {"path": "torso/armour/leather/male", "multiply": [170, 140, 110]},
+    {"path": "torso/waist/belt_leather/male"},
+    {"path": "quiver", "file": "{anim}/quiver.png"},
+    {"path": "head/heads/human/male"},
+    {"path": "hair/parted/adult", "multiply": [150, 100, 60]},
+    {"path": "hat/cloth/hood/adult", "multiply": [70, 110, 60]},
+    {"path": "weapon/ranged/bow/normal/universal/foreground", "only": ["shoot", "hurt"]},
+    {"path": "weapon/ranged/bow/normal/universal/foreground", "only": ["walk"], "source_anim": "shoot", "frame": 0},
+    {"path": "weapon/ranged/bow/arrow", "file": "{anim}/arrow.png", "only": ["shoot"]}
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "layers": [
+    {
+      "path": "cape/solid/bg",
+      "multiply": [
+        60,
+        60,
+        140
+      ]
+    },
+    {
+      "path": "weapon/magic/gnarled/universal/background",
+      "file": "{anim}/gnarled.png",
+      "only": [
+        "walk",
+        "hurt"
+      ]
+    },
+    {
+      "path": "body/bodies/male"
+    },
+    {
+      "path": "feet/boots/basic/male",
+      "multiply": [
+        90,
+        70,
+        60
+      ]
+    },
+    {
+      "path": "legs/pants/male",
+      "multiply": [
+        60,
+        55,
+        100
+      ]
+    },
+    {
+      "path": "torso/clothes/longsleeve/longsleeve/male",
+      "multiply": [
+        70,
+        75,
+        170
+      ]
+    },
+    {
+      "path": "legs/skirts/plain/male",
+      "multiply": [
+        70,
+        75,
+        170
+      ]
+    },
+    {
+      "path": "torso/waist/belt_leather/male",
+      "multiply": [
+        200,
+        170,
+        90
+      ]
+    },
+    {
+      "path": "head/heads/human/male"
+    },
+    {
+      "path": "hair/parted/adult",
+      "multiply": [
+        150,
+        100,
+        60
+      ]
+    },
+    {
+      "path": "hat/magic/wizard/base/adult",
+      "colorize": [
+        80,
+        90,
+        200
+      ]
+    },
+    {
+      "path": "hat/magic/wizard/belt/adult",
+      "multiply": [
+        200,
+        170,
+        90
+      ]
+    },
+    {
+      "path": "cape/solid/fg",
+      "multiply": [
+        60,
+        60,
+        140
+      ]
+    },
+    {
+      "path": "weapon/magic/gnarled/universal/foreground",
+      "file": "{anim}/gnarled.png",
+      "only": [
+        "walk",
+        "hurt"
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "output": "samuele_mage_thrust_behind.png",
+      "layers": [
+        {
+          "path": "weapon/magic/gnarled/thrust/background/gnarled.png"
+        }
+      ]
+    },
+    {
+      "output": "samuele_mage_thrust_front.png",
+      "layers": [
+        {
+          "path": "weapon/magic/gnarled/thrust/foreground/gnarled.png"
+        }
+      ]
+    }
+  ]
+}

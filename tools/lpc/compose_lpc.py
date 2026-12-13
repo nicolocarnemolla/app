@@ -7,7 +7,8 @@ Uso: python3 compose_lpc.py <cartella_raw> <ricetta.json> <output.png>
 
 La ricetta elenca i livelli dal piu' arretrato al piu' avanzato:
   {"layers": [{"path": "body/bodies/male", "file": "{anim}.png"}, ...],
-   "overlay": {"output": "...", "layers": [...]}}  # facoltativo: livelli 'oversize' (192 px)
+   "overlays": [{"output": "...", "layers": [...]}]}  # facoltativo: livelli 'oversize' (192 px)
+Opzioni per livello: multiply, colorize, only, frame + source_anim, file.
 """
 import json
 import os
@@ -31,7 +32,17 @@ def load_layer(raw_dir: str, layer: dict, anim: str):
     tint = layer.get("multiply")
     if tint:
         img = multiply(img, tuple(tint))
+    if layer.get("colorize"):
+        img = colorize(img, tuple(layer["colorize"]))
     return img
+
+
+def colorize(img: Image.Image, rgb: tuple) -> Image.Image:
+    """Ricolora in base alla luminosita' (per cambiare tinta a capi gia' colorati, es. il cappello del mago)."""
+    r, g, b, a = img.split()
+    lum = Image.merge("RGB", (r, g, b)).convert("L")
+    chans = [lum.point(lambda v, c=c: min(255, v * c * 2 // 255)) for c in rgb]
+    return Image.merge("RGBA", (*chans, a))
 
 
 def multiply(img: Image.Image, rgb: tuple) -> Image.Image:
