@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="LpcLayout" format=3]
+
+[ext_resource type="Script" path="res://core/resources/lpc_layout.gd" id="1_layout"]
+[ext_resource type="Script" path="res://core/resources/lpc_animation.gd" id="2_anim"]
+
+[sub_resource type="Resource" id="spellcast"]
+script = ExtResource("2_anim")
+name = &"spellcast"
+row = 0
+frame_count = 7
+fps = 14.0
+
+[sub_resource type="Resource" id="thrust"]
+script = ExtResource("2_anim")
+name = &"thrust"
+row = 4
+frame_count = 8
+fps = 14.0
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("2_anim")
+name = &"idle"
+row = 8
+frame_count = 1
+fps = 1.0
+loop = true
+
+[sub_resource type="Resource" id="walk"]
+script = ExtResource("2_anim")
+name = &"walk"
+row = 8
+start_frame = 1
+frame_count = 8
+fps = 11.0
+loop = true
+
+[sub_resource type="Resource" id="slash"]
+script = ExtResource("2_anim")
+name = &"slash"
+row = 12
+frame_count = 6
+fps = 17.0
+
+[sub_resource type="Resource" id="shoot"]
+script = ExtResource("2_anim")
+name = &"shoot"
+row = 16
+frame_count = 13
+fps = 18.0
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("2_anim")
+name = &"hurt"
+row = 20
+directional = false
+frame_count = 6
+fps = 12.0
+
+[resource]
+script = ExtResource("1_layout")
+frame_size = Vector2i(64, 64)
+columns = 13
+feet_margin = 2
+animations = Array[ExtResource("2_anim")]([SubResource("spellcast"), SubResource("thrust"), SubResource("idle"), SubResource("walk"), SubResource("slash"), SubResource("shoot"), SubResource("hurt")])
