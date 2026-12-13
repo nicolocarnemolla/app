@@ -26,8 +26,8 @@ func _ready() -> void:
 	hub_button.pressed.connect(func() -> void: hub_requested.emit())
 
 
-func show_victory(text: String) -> void:
-	_show("Le Cripte sono libere", text, victory_color, true)
+func show_victory(text: String, title_text: String = "Vittoria") -> void:
+	_show(title_text, text, victory_color, true)
 
 
 func show_game_over(text: String) -> void:

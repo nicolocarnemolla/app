@@ -38,6 +38,6 @@ entries = Array[ExtResource("3_entry")]([SubResource("W1S"), SubResource("W1A")]
 script = ExtResource("1_script")
 id = &"arcieri"
 min_depth = 1
-max_depth = 3
+max_depth = 2
 weight = 1.0
 waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1")])

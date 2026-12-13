@@ -8,7 +8,7 @@ signal run_finished(victory: bool)
 
 const ROOM_SCENE: String = "res://rooms/Room.tscn"
 ## Caricato a runtime (non preload) per evitare riferimenti ciclici tra script e dati.
-const DEFAULT_FLOOR_PATH: String = "res://data/floors/crypts.tres"
+const CAMPAIGN_PATH: String = "res://data/campaign.tres"
 const HUB_SCENE: String = "res://hub/Hub.tscn"
 ## Salt del generatore del grafo (vedi RNG.derived).
 const FLOOR_SALT: int = 1
@@ -16,6 +16,8 @@ const FLOOR_SALT: int = 1
 var active: bool = false
 var finished: bool = false
 var victory: bool = false
+## Biomi della run; `config` è quello corrente (campaign.floors[state.floor_index]).
+var campaign: CampaignConfig = null
 var config: FloorConfig = null
 var nodes: Array[FloorNode] = []
 ## Classe con cui si gioca la run.
@@ -32,12 +34,13 @@ func _process(delta: float) -> void:
 
 
 ## Nuova run con la classe scelta al Rifugio (o quella indicata). Con seed 0 ne viene scelto uno casuale.
+## Con `floor_config` la campagna è fatta da quel solo bioma (usato dai test).
 func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null, chosen: ClassData = null) -> void:
 	RNG.start_run(seed_value)
-	config = floor_config if floor_config != null else load(DEFAULT_FLOOR_PATH) as FloorConfig
-	nodes = FloorGenerator.generate(config, RNG.derived(FLOOR_SALT))
+	_load_campaign(floor_config)
 	class_data = chosen if chosen != null else Meta.selected_class()
 	state = RunState.new()
+	_generate_floor()
 	state.run_seed = RNG.run_seed
 	state.class_id = String(class_data.id)
 	upgrades.clear()
@@ -60,9 +63,14 @@ func resume(saved: RunState, floor_config: FloorConfig = null) -> bool:
 	var saved_class: ClassData = Meta.catalog.class_by_id(StringName(saved.class_id))
 	if saved_class == null:
 		return false
-	config = floor_config if floor_config != null else load(DEFAULT_FLOOR_PATH) as FloorConfig
+	_load_campaign(floor_config)
+	if saved.floor_index < 0 or saved.floor_index >= campaign.floors.size():
+		return false
 	RNG.start_run(saved.run_seed)
-	nodes = FloorGenerator.generate(config, RNG.derived(FLOOR_SALT))
+	var previous_state: RunState = state
+	state = saved
+	_generate_floor()
+	state = previous_state
 	if saved.current_node < 0 or saved.current_node >= nodes.size():
 		return false
 	class_data = saved_class
@@ -91,6 +99,41 @@ func abandon(saved: RunState) -> void:
 	SaveManager.clear_run()
 	active = false
 	finished = true
+
+
+func _load_campaign(floor_config: FloorConfig) -> void:
+	if floor_config != null:
+		campaign = CampaignConfig.new()
+		campaign.floors.append(floor_config)
+	else:
+		campaign = load(CAMPAIGN_PATH) as CampaignConfig
+
+
+## Rigenera il grafo del bioma corrente (state.floor_index). Il primo bioma usa il salt storico.
+func _generate_floor() -> void:
+	config = campaign.floors[state.floor_index]
+	nodes = FloorGenerator.generate(config, RNG.derived(FLOOR_SALT + state.floor_index * 1000))
+
+
+func biome_count() -> int:
+	return campaign.floors.size()
+
+
+func is_last_biome() -> bool:
+	return state.floor_index >= campaign.floors.size() - 1
+
+
+## Dopo il boss: si passa al bioma successivo recuperando parte della salute.
+func advance_biome() -> void:
+	assert(not is_last_biome(), "Run: non c'è un bioma successivo")
+	state.floor_index += 1
+	_generate_floor()
+	state.current_node = 0
+	state.path = [0]
+	state.room_index += 1
+	state.room_cleared = false
+	heal(ceili(float(state.max_health) * campaign.heal_between_biomes))
+	Game.change_room()
 
 
 func current_node() -> FloorNode:
@@ -211,6 +254,7 @@ func finish(won: bool) -> void:
 func summary_lines() -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
 	lines.append("Classe: %s" % class_data.display_name)
+	lines.append("Bioma raggiunto: %d / %d (%s)" % [state.floor_index + 1, biome_count(), config.biome_name])
 	lines.append("Braci guadagnate: %d" % state.currency)
 	lines.append("Stanze superate: %d" % state.rooms_cleared)
 	lines.append("Nemici sconfitti: %d" % state.kills)
@@ -230,7 +274,8 @@ func _rebuild_stats() -> void:
 
 
 func _upgrade_by_id(id: StringName) -> UpgradeData:
-	for u: UpgradeData in config.upgrade_pool:
-		if u.id == id:
-			return u
+	for floor_config: FloorConfig in campaign.floors:
+		for u: UpgradeData in floor_config.upgrade_pool:
+			if u.id == id:
+				return u
 	return null

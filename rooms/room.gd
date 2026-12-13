@@ -27,9 +27,11 @@ var doors: Array[Door] = []
 var boss: Boss = null
 var cleared: bool = false
 var reward_pickup: RewardPickup = null
+var passage: Passage = null
 
 var _leaving: bool = false
 var _pending_target: int = -1
+var _advance_biome: bool = false
 
 
 func _enter_tree() -> void:
@@ -71,7 +73,9 @@ func _ready() -> void:
 	camera.reset_smoothing()
 
 	hud.bind_player(player)
-	hud.set_room_label("%s — stanza %d / %d" % [_kind_title(node.kind), node.depth + 1, Run.total_depth()])
+	hud.set_room_label("%s — %s %d / %d" % [Run.config.biome_name, _kind_title(node.kind), node.depth + 1, Run.total_depth()])
+	if node.depth == 0 and not Run.state.room_cleared:
+		hud.show_banner(Run.config.biome_name)
 	Game.player_died.connect(_on_player_died)
 	end_screen.restart_requested.connect(Game.start_new_run)
 	end_screen.hub_requested.connect(Game.go_to_hub)
@@ -89,6 +93,8 @@ func _ready() -> void:
 		cleared = true
 		hud.show_banner("Run ripresa")
 		_open_doors()
+		if node.kind == RoomTemplate.KIND_BOSS and not Run.is_last_biome():
+			_spawn_passage()
 		return
 	match node.kind:
 		RoomTemplate.KIND_COMBAT:
@@ -168,8 +174,39 @@ func _on_boss_died() -> void:
 		var e: EnemyBase = child as EnemyBase
 		if e != null and not e.is_dead():
 			e.health.take_damage(999)
-	Run.finish(true)
-	end_timer.start(Game.feel.end_screen_delay + 0.8)
+	if Run.is_last_biome():
+		Run.finish(true)
+		end_timer.start(Game.feel.end_screen_delay + 0.8)
+		return
+	# Bioma superato: si apre il Passaggio verso il successivo.
+	player.input_enabled = true
+	player.hurtbox.enabled = true
+	pause_menu.enabled = true
+	Run.mark_reward_taken()
+	hud.show_banner("%s è caduto" % boss.data.display_name)
+	get_tree().create_timer(1.6).timeout.connect(_spawn_passage)
+
+
+func _spawn_passage() -> void:
+	if passage != null or not is_inside_tree():
+		return
+	passage = Passage.new()
+	var next_floor: FloorConfig = Run.campaign.floors[Run.state.floor_index + 1]
+	passage.title = "Verso %s" % next_floor.biome_name
+	passage.position = feature_position()
+	props.add_child(passage)
+	passage.entered.connect(_on_passage_entered)
+
+
+func _on_passage_entered() -> void:
+	if _leaving or player.is_dead():
+		return
+	_leaving = true
+	_pending_target = -1
+	_advance_biome = true
+	player.input_enabled = false
+	pause_menu.enabled = false
+	fade.fade_out()
 
 
 # --- Ricompense e porte ---------------------------------------------------------
@@ -278,7 +315,9 @@ func _on_door_entered(target_id: int) -> void:
 
 
 func _on_faded_out() -> void:
-	if _pending_target >= 0:
+	if _advance_biome:
+		Run.advance_biome()
+	elif _pending_target >= 0:
 		Run.enter_node(_pending_target)
 
 
@@ -296,7 +335,7 @@ func _on_player_died() -> void:
 func _show_end_screen() -> void:
 	var summary: String = "\n".join(Run.summary_lines())
 	if Run.victory:
-		end_screen.show_victory(summary)
+		end_screen.show_victory(summary, Run.config.victory_title)
 	else:
 		end_screen.show_game_over(summary)
 
@@ -309,4 +348,4 @@ static func _kind_title(kind: StringName) -> String:
 			return "Falò"
 		RoomTemplate.KIND_BOSS:
 			return "Boss"
-	return "Cripte"
+	return "stanza"

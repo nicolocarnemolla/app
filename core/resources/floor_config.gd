@@ -4,7 +4,9 @@ extends Resource
 
 @export var biome_name: String = "Le Cripte di Vel-Anor"
 ## Livelli del grafo, compresi falò e boss.
-@export var depth: int = 8
+@export var depth: int = 6
+## Titolo della schermata di vittoria se questo è l'ultimo bioma della campagna.
+@export var victory_title: String = "Vittoria"
 @export var min_nodes_per_layer: int = 2
 @export var max_nodes_per_layer: int = 3
 ## Probabilità che un nodo intermedio sia una stanza del tesoro.

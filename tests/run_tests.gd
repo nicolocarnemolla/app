@@ -63,12 +63,12 @@ func _load_room() -> Room:
 
 
 ## Avvia una run con il seed dato e carica il nodo indicato (-1 = il primo).
-func _load_run_room(seed_value: int, node_id: int) -> Room:
+func _load_run_room(seed_value: int, node_id: int, floor_config: FloorConfig = null) -> Room:
 	_release_all_actions()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Pools.release_all()
-	Run.start_new_run(seed_value)
+	Run.start_new_run(seed_value, floor_config)
 	if node_id >= 0:
 		Run.state.current_node = node_id
 	var previous: Node = get_tree().current_scene
@@ -133,6 +133,8 @@ func _run_all() -> void:
 	await _test_classes()
 	await _test_resume()
 	await _test_hub()
+	print("== Test M4 ==")
+	await _test_campaign()
 	SaveManager.reset_all()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
 	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
@@ -461,7 +463,7 @@ func _test_floor_generation() -> void:
 
 func _test_room_templates() -> void:
 	print("[Template delle stanze]")
-	var config: FloorConfig = load(Run.DEFAULT_FLOOR_PATH) as FloorConfig
+	var config: FloorConfig = load("res://data/floors/crypts.tres") as FloorConfig
 	var all_ok: bool = true
 	for t: RoomTemplate in config.templates:
 		var layout: RoomLayout = RoomLayout.parse(t.layout, t.tile_size)
@@ -617,8 +619,10 @@ func _boss_node_id() -> int:
 
 func _test_boss() -> void:
 	print("[Boss: Morvath]")
-	Run.start_new_run(TEST_SEED)
-	var room: Room = await _load_run_room(TEST_SEED, _boss_node_id())
+	# Campagna di un solo bioma: battere Morvath vince la run.
+	var crypts: FloorConfig = load("res://data/floors/crypts.tres") as FloorConfig
+	Run.start_new_run(TEST_SEED, crypts)
+	var room: Room = await _load_run_room(TEST_SEED, _boss_node_id(), crypts)
 	var boss: Boss = room.boss
 	_check(boss != null and room.hud.boss_bar.visible, "il boss compare con la barra della vita")
 	var player: Player = room.player
@@ -968,3 +972,45 @@ func _test_hub() -> void:
 	_check(not SaveManager.has_saved_run() and SaveManager.meta.total_runs == 1 and hub.ui.buttons.has("start"), "run abbandonata")
 	hub.ui.press("close")
 	await _frames(2)
+
+
+# --- M4 -------------------------------------------------------------------------
+
+func _test_campaign() -> void:
+	print("[Campagna a 5 biomi]")
+	SaveManager.reset_all()
+	Run.start_new_run(TEST_SEED)
+	_check(Run.biome_count() == 5 and Run.state.floor_index == 0 and Run.config.resource_path.ends_with("crypts.tres"), "la run inizia nelle Cripte, 5 biomi in tutto")
+	var names: Dictionary[String, bool] = {}
+	var themes_ok: bool = true
+	for f: FloorConfig in Run.campaign.floors:
+		names[f.biome_name] = true
+		themes_ok = themes_ok and f.tile_theme != null and f.boss_scene != null and not f.encounters.is_empty()
+	_check(names.size() == 5 and themes_ok, "ogni bioma ha nome, grafica, incontri e boss")
+	var room: Room = await _load_run_room(TEST_SEED, _boss_node_id())
+	room.player.hurtbox.enabled = false
+	room.player.health.take_damage(4)
+	await _frames(2)
+	var hp_before: int = Run.state.health
+	room.boss.health.take_damage(999)
+	await get_tree().create_timer(2.4, true, false, true).timeout
+	_check(not Run.finished and room.passage != null and not room.end_screen.shown, "battuto il boss (non finale) compare il Passaggio, la run continua")
+	_check(Run.state.room_cleared and SaveManager.load_run().room_cleared, "il bioma superato è salvato")
+	var crypts_graph: String = _graph_signature(Run.nodes)
+	room.player.global_position = room.passage.global_position
+	var next_room: Room = await _wait_new_room(room)
+	_check(Run.state.floor_index == 1 and Run.config.resource_path.ends_with("forest.tres") and next_room.node.id == 0, "attraversato il Passaggio si entra nel Bosco di Ombrafonda")
+	var healed: int = mini(Run.state.max_health, hp_before + ceili(float(Run.state.max_health) * Run.campaign.heal_between_biomes))
+	_check(Run.state.health == healed and next_room.player.health.current == healed, "il Passaggio cura metà della salute (%d)" % healed)
+	_check(_graph_signature(Run.nodes) != crypts_graph, "il nuovo bioma ha un piano diverso")
+	_check(next_room.hud.wave_label.text.begins_with(Run.config.biome_name), "l'HUD mostra il bioma")
+	next_room.waves.stop()
+	# Ripresa nel secondo bioma.
+	var forest_graph: String = _graph_signature(Run.nodes)
+	SaveManager.save_run()
+	Run.active = false
+	var saved: RunState = SaveManager.load_run()
+	_check(saved.floor_index == 1 and Run.resume(saved) and Run.config.resource_path.ends_with("forest.tres") and _graph_signature(Run.nodes) == forest_graph, "la ripresa rigenera lo stesso piano del bioma corrente")
+	Run.state.floor_index = Run.biome_count() - 1
+	_check(Run.is_last_biome(), "l'ultimo bioma è quello della vittoria")
+	SaveManager.reset_all()

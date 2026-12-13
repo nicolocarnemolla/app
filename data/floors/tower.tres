@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FloorConfig" format=3]
+
+[ext_resource type="Script" path="res://core/resources/floor_config.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/room_template.gd" id="2_t"]
+[ext_resource type="Script" path="res://core/resources/encounter_data.gd" id="3_e"]
+[ext_resource type="Script" path="res://core/resources/upgrade_data.gd" id="4_u"]
+[ext_resource type="PackedScene" path="res://entities/boss/Morvath.tscn" id="5_boss"]
+[ext_resource type="Resource" path="res://data/floors/tower_tiles.tres" id="6_tiles"]
+[ext_resource type="Resource" path="res://data/rooms/arena.tres" id="t_arena"]
+[ext_resource type="Resource" path="res://data/rooms/colonnato.tres" id="t_colonnato"]
+[ext_resource type="Resource" path="res://data/rooms/croce.tres" id="t_croce"]
+[ext_resource type="Resource" path="res://data/rooms/sala_tombe.tres" id="t_sala_tombe"]
+[ext_resource type="Resource" path="res://data/rooms/ferro_cavallo.tres" id="t_ferro_cavallo"]
+[ext_resource type="Resource" path="res://data/rooms/navata.tres" id="t_navata"]
+[ext_resource type="Resource" path="res://data/rooms/tesoro.tres" id="t_tesoro"]
+[ext_resource type="Resource" path="res://data/rooms/falo.tres" id="t_falo"]
+[ext_resource type="Resource" path="res://data/rooms/trono.tres" id="t_trono"]
+[ext_resource type="Resource" path="res://data/encounters/ossa.tres" id="e_ossa"]
+[ext_resource type="Resource" path="res://data/encounters/arcieri.tres" id="e_arcieri"]
+[ext_resource type="Resource" path="res://data/encounters/zombie.tres" id="e_zombie"]
+[ext_resource type="Resource" path="res://data/encounters/spettri.tres" id="e_spettri"]
+[ext_resource type="Resource" path="res://data/encounters/negromante.tres" id="e_negromante"]
+[ext_resource type="Resource" path="res://data/encounters/orda.tres" id="e_orda"]
+[ext_resource type="Resource" path="res://data/upgrades/lama_affilata.tres" id="u_lama_affilata"]
+[ext_resource type="Resource" path="res://data/upgrades/colpo_poderoso.tres" id="u_colpo_poderoso"]
+[ext_resource type="Resource" path="res://data/upgrades/passo_vento.tres" id="u_passo_vento"]
+[ext_resource type="Resource" path="res://data/upgrades/fiamma_arcana.tres" id="u_fiamma_arcana"]
+[ext_resource type="Resource" path="res://data/upgrades/mente_rapida.tres" id="u_mente_rapida"]
+[ext_resource type="Resource" path="res://data/upgrades/dardo_perforante.tres" id="u_dardo_perforante"]
+[ext_resource type="Resource" path="res://data/upgrades/triplice_dardo.tres" id="u_triplice_dardo"]
+[ext_resource type="Resource" path="res://data/upgrades/guardia.tres" id="u_guardia"]
+[ext_resource type="Resource" path="res://data/upgrades/mira_infallibile.tres" id="u_mira_infallibile"]
+[ext_resource type="Resource" path="res://data/upgrades/colpo_trapassante.tres" id="u_colpo_trapassante"]
+[ext_resource type="Resource" path="res://data/upgrades/doppia_corda.tres" id="u_doppia_corda"]
+
+[resource]
+script = ExtResource("1_script")
+biome_name = "La Torre di Ash-Vorath"
+depth = 6
+victory_title = "Ash-Vorath è caduta"
+tile_theme = ExtResource("6_tiles")
+templates = Array[ExtResource("2_t")]([ExtResource("t_arena"), ExtResource("t_colonnato"), ExtResource("t_croce"), ExtResource("t_sala_tombe"), ExtResource("t_ferro_cavallo"), ExtResource("t_navata"), ExtResource("t_tesoro"), ExtResource("t_falo"), ExtResource("t_trono")])
+encounters = Array[ExtResource("3_e")]([ExtResource("e_ossa"), ExtResource("e_arcieri"), ExtResource("e_zombie"), ExtResource("e_spettri"), ExtResource("e_negromante"), ExtResource("e_orda")])
+boss_scene = ExtResource("5_boss")
+upgrade_pool = Array[ExtResource("4_u")]([ExtResource("u_lama_affilata"), ExtResource("u_colpo_poderoso"), ExtResource("u_passo_vento"), ExtResource("u_fiamma_arcana"), ExtResource("u_mente_rapida"), ExtResource("u_dardo_perforante"), ExtResource("u_triplice_dardo"), ExtResource("u_guardia"), ExtResource("u_mira_infallibile"), ExtResource("u_colpo_trapassante"), ExtResource("u_doppia_corda")])

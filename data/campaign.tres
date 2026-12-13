@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CampaignConfig" format=3]
+
+[ext_resource type="Script" path="res://core/resources/campaign_config.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/floor_config.gd" id="2_f"]
+[ext_resource type="Resource" path="res://data/floors/crypts.tres" id="f_crypts"]
+[ext_resource type="Resource" path="res://data/floors/forest.tres" id="f_forest"]
+[ext_resource type="Resource" path="res://data/floors/mines.tres" id="f_mines"]
+[ext_resource type="Resource" path="res://data/floors/swamp.tres" id="f_swamp"]
+[ext_resource type="Resource" path="res://data/floors/tower.tres" id="f_tower"]
+
+[resource]
+script = ExtResource("1_script")
+floors = Array[ExtResource("2_f")]([ExtResource("f_crypts"), ExtResource("f_forest"), ExtResource("f_mines"), ExtResource("f_swamp"), ExtResource("f_tower")])
+heal_between_biomes = 0.5
