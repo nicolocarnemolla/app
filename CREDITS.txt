@@ -2,12 +2,128 @@ CREDITI
 
 Gioco: progetto per Samuele (titolo provvisorio)
 
-Grafica
-- In questa versione i personaggi e i tile sono segnaposto generati dal gioco.
-- Quando verranno aggiunti gli sprite LPC, elencare qui TUTTI gli autori
-  indicati dal Universal LPC Spritesheet Character Generator (file credits
-  esportato insieme al PNG) e quelli dei tile LPC di OpenGameArt.
-  Licenze: CC-BY-SA 3.0 / GPL 3.0 (vedi le singole voci).
-
 Motore
-- Godot Engine (MIT) — godotengine.org
+- Godot Engine (MIT) - godotengine.org
+
+Grafica dei personaggi
+Sprite composti dai livelli dello Universal LPC Spritesheet Character Generator
+(github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator)
+con gli script in tools/lpc/. Licenze: OGA-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0,
+come indicato per ogni livello. Le opere derivate (gli spritesheet composti)
+sono distribuite con le stesse licenze.
+
+== samuele ==
+- cape/solid/bg
+  Autori: Nila122, JaidynReiman
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
+  https://opengameart.org/content/lpc-roman-armor
+- weapon/sword/longsword/universal_behind
+  Autori: Johannes Sjölund (wulax), bluecarrot16
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+- body/bodies/male
+  Autori: bluecarrot16, JaidynReiman, Benjamin K. Smith (BenCreating), Evert, Eliza Wyatt (ElizaWy), TheraHedwig, MuffinElZangano, Durrani, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-male-jumping-animation-by-durrani
+  https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle
+  https://opengameart.org/content/lpc-revised-character-basics
+  https://opengameart.org/content/lpc-be-seated
+  https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads
+  https://opengameart.org/content/lpc-jump-expanded
+  https://opengameart.org/content/lpc-character-bases
+- feet/boots/basic/male
+  Autori: JaidynReiman, bluecarrot16, Nila122
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  https://opengameart.org/content/lpc-clothes-and-hair
+  https://opengameart.org/content/lpc-expanded-socks-shoes
+- legs/pants/male
+  Autori: bluecarrot16, JaidynReiman, ElizaWy, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Licenze: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-expanded-pants
+- torso/clothes/longsleeve/longsleeve/male
+  Autori: JaidynReiman, Johannes Sjölund (wulax)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  http://opengameart.org/content/lpc-clothing-updates
+  https://opengameart.org/content/lpc-revised-character-basics
+  https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing
+  https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+  https://opengameart.org/content/lpc-expanded-simple-shirts
+- torso/armour/leather/male
+  Autori: Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-clothing-updates
+  https://opengameart.org/content/lpc-expanded-armor
+- torso/waist/belt_leather/male
+  Autori: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-combat-armor-for-women
+  https://opengameart.org/content/lpc-pirates
+- head/heads/human/male
+  Autori: bluecarrot16, Benjamin K. Smith (BenCreating), Stephen Challener (Redshrike)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://opengameart.org/content/lpc-character-bases
+- hair/parted/adult
+  Autori: JaidynReiman, Joe White, Manuel Riecke (MrBeast)
+  Licenze: CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24
+  https://opengameart.org/content/lpc-expanded-hair
+- cape/solid/fg
+  Autori: bluecarrot16, JaidynReiman
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
+  https://opengameart.org/content/lpc-roman-armor
+  http://opengameart.org/content/lpc-clothing-updates
+- weapon/sword/longsword
+  Autori: Johannes Sjölund (wulax), bluecarrot16
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+- weapon/sword/longsword/attack_slash/behind
+  Autori: Johannes Sjölund (wulax), bluecarrot16
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+- weapon/sword/longsword/attack_slash
+  Autori: Johannes Sjölund (wulax), bluecarrot16
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+
+== skeleton ==
+- weapon/sword/dagger/behind
+  Autori: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+- body/bodies/skeleton
+  Autori: bluecarrot16, Napsio, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-skeleton
+  https://opengameart.org/content/lpc-character-bases
+- head/heads/skeleton/adult
+  Autori: bluecarrot16, Napsio, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-skeleton
+  https://opengameart.org/content/lpc-character-bases
+- weapon/sword/dagger
+  Autori: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Licenze: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+  https://opengameart.org/content/lpc-extended-weapon-animations
+
+Ambienti
+- Pavimento, muri e colonne: segnaposto generati dal gioco (da sostituire con i tile LPC).

@@ -1,0 +1,20 @@
+{
+  "layers": [
+    {"path": "cape/solid/bg", "multiply": [70, 95, 70]},
+    {"path": "weapon/sword/longsword/universal_behind", "file": "{anim}/longsword.png"},
+    {"path": "body/bodies/male"},
+    {"path": "feet/boots/basic/male"},
+    {"path": "legs/pants/male", "multiply": [120, 100, 80]},
+    {"path": "torso/clothes/longsleeve/longsleeve/male", "multiply": [200, 205, 215]},
+    {"path": "torso/armour/leather/male"},
+    {"path": "torso/waist/belt_leather/male"},
+    {"path": "head/heads/human/male"},
+    {"path": "hair/parted/adult", "multiply": [150, 100, 60]},
+    {"path": "cape/solid/fg", "multiply": [70, 95, 70]},
+    {"path": "weapon/sword/longsword", "file": "{anim}/longsword.png"}
+  ],
+  "overlays": [
+    {"output": "samuele_slash_behind.png", "layers": [{"path": "weapon/sword/longsword/attack_slash/behind/longsword.png"}]},
+    {"output": "samuele_slash_front.png", "layers": [{"path": "weapon/sword/longsword/attack_slash/longsword.png"}]}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "layers": [
+    {"path": "weapon/sword/dagger/behind", "file": "{anim}/dagger.png"},
+    {"path": "body/bodies/skeleton"},
+    {"path": "head/heads/skeleton/adult"},
+    {"path": "weapon/sword/dagger", "file": "{anim}/dagger.png"}
+  ]
+}

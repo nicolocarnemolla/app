@@ -12,6 +12,7 @@ static var _frames_cache: Dictionary[String, SpriteFrames] = {}
 
 var _flash_material: ShaderMaterial
 var _flash_tween: Tween
+var _overlay_sprites: Array[AnimatedSprite2D] = []
 
 
 func _ready() -> void:
@@ -31,6 +32,45 @@ func setup(v: CharacterVisual) -> void:
 	_flash_material.shader = FLASH_SHADER
 	material = _flash_material
 	set_flash(Color.WHITE, 0.0)
+	_build_overlays()
+
+
+func _build_overlays() -> void:
+	for old: AnimatedSprite2D in _overlay_sprites:
+		old.queue_free()
+	_overlay_sprites.clear()
+	for overlay: LpcOverlay in visual.overlays:
+		var frames: SpriteFrames = overlay_frames_for(overlay)
+		if frames == null:
+			continue
+		var child: AnimatedSprite2D = AnimatedSprite2D.new()
+		child.name = "Overlay%d" % _overlay_sprites.size()
+		child.sprite_frames = frames
+		child.centered = true
+		child.offset = offset
+		child.use_parent_material = true
+		child.show_behind_parent = overlay.behind_character
+		child.visible = false
+		add_child(child)
+		_overlay_sprites.append(child)
+
+
+## SpriteFrames di un overlay (null se il PNG non c'è o non è valido).
+static func overlay_frames_for(overlay: LpcOverlay) -> SpriteFrames:
+	var key: String = "overlay|%s" % overlay.sprite_path
+	if _frames_cache.has(key):
+		return _frames_cache[key]
+	if overlay.sprite_path == "" or not ResourceLoader.exists(overlay.sprite_path):
+		return null
+	var texture: Texture2D = load(overlay.sprite_path) as Texture2D
+	var layout: LpcLayout = overlay.to_layout()
+	var problem: String = LpcSpriteFramesBuilder.validate(texture, layout)
+	if problem != "":
+		push_warning("Overlay %s non valido (%s): ignorato." % [overlay.sprite_path, problem])
+		return null
+	var frames: SpriteFrames = LpcSpriteFramesBuilder.build(texture, layout)
+	_frames_cache[key] = frames
+	return frames
 
 
 ## SpriteFrames condivisi tra tutte le istanze con lo stesso aspetto.
@@ -71,6 +111,19 @@ func play_dir(base: StringName, direction: StringName, duration: float = -1.0, r
 	if restart or animation != anim or not is_playing():
 		stop()
 		play(anim)
+		_sync_overlays(anim)
+
+
+func _sync_overlays(anim: StringName) -> void:
+	for child: AnimatedSprite2D in _overlay_sprites:
+		if child.sprite_frames.has_animation(anim):
+			child.visible = true
+			child.speed_scale = speed_scale
+			child.stop()
+			child.play(anim)
+		else:
+			child.visible = false
+			child.stop()
 
 
 func current_frame_texture() -> Texture2D:

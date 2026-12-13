@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Compone uno spritesheet LPC standard (832x1344: 13 colonne x 21 righe di 64 px)
+a partire dai livelli per-animazione dello Universal LPC Spritesheet Character Generator
+(cartella spritesheets/ del repository LiberatedPixelCup).
+
+Uso: python3 compose_lpc.py <cartella_raw> <ricetta.json> <output.png>
+
+La ricetta elenca i livelli dal piu' arretrato al piu' avanzato:
+  {"layers": [{"path": "body/bodies/male", "file": "{anim}.png"}, ...],
+   "overlay": {"output": "...", "layers": [...]}}  # facoltativo: livelli 'oversize' (192 px)
+"""
+import json
+import os
+import sys
+
+from PIL import Image
+
+FRAME = 64
+COLUMNS = 13
+# Riga di partenza di ogni animazione nel layout standard (su, sinistra, giu', destra).
+ROWS = {"spellcast": 0, "thrust": 4, "walk": 8, "slash": 12, "shoot": 16, "hurt": 20}
+TOTAL_ROWS = 21
+
+
+def load_layer(raw_dir: str, layer: dict, anim: str):
+    rel = os.path.join(layer["path"], layer.get("file", "{anim}.png").format(anim=anim))
+    path = os.path.join(raw_dir, rel)
+    if not os.path.exists(path):
+        return None
+    img = Image.open(path).convert("RGBA")
+    tint = layer.get("multiply")
+    if tint:
+        img = multiply(img, tuple(tint))
+    return img
+
+
+def multiply(img: Image.Image, rgb: tuple) -> Image.Image:
+    """Ricolora moltiplicando i canali (per tingere mantelli, capelli, ecc.)."""
+    r, g, b, a = img.split()
+    r = r.point(lambda v: v * rgb[0] // 255)
+    g = g.point(lambda v: v * rgb[1] // 255)
+    b = b.point(lambda v: v * rgb[2] // 255)
+    return Image.merge("RGBA", (r, g, b, a))
+
+
+def compose(raw_dir: str, recipe: dict) -> Image.Image:
+    sheet = Image.new("RGBA", (COLUMNS * FRAME, TOTAL_ROWS * FRAME), (0, 0, 0, 0))
+    for anim, row in ROWS.items():
+        for layer in recipe["layers"]:
+            if "only" in layer and anim not in layer["only"]:
+                continue
+            img = load_layer(raw_dir, layer, anim)
+            if img is None:
+                continue
+            w = min(img.width, COLUMNS * FRAME)
+            h = min(img.height, (TOTAL_ROWS - row) * FRAME)
+            part = img.crop((0, 0, w, h))
+            sheet.alpha_composite(part, (0, row * FRAME))
+    return sheet
+
+
+def compose_overlay(raw_dir: str, overlay: dict) -> Image.Image:
+    base = None
+    for layer in overlay["layers"]:
+        path = os.path.join(raw_dir, layer["path"])
+        img = Image.open(path).convert("RGBA")
+        if layer.get("multiply"):
+            img = multiply(img, tuple(layer["multiply"]))
+        base = img if base is None else Image.alpha_composite(base, img)
+    return base
+
+
+def main() -> None:
+    raw_dir, recipe_path, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    with open(recipe_path, encoding="utf-8") as f:
+        recipe = json.load(f)
+    compose(raw_dir, recipe).save(out)
+    print("scritto", out)
+    for overlay in recipe.get("overlays", []):
+        target = os.path.join(os.path.dirname(out), overlay["output"])
+        compose_overlay(raw_dir, overlay).save(target)
+        print("scritto", target)
+
+
+if __name__ == "__main__":
+    main()
