@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/skeleton_visual.tres" id="2_visual"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Scheletro"
+visual = ExtResource("2_visual")
+max_health = 3
+stun_time = 0.3
+knockback_multiplier = 1.0
+hit_interrupts_attack = true
+move_speed = 60.0
+wander_speed = 25.0
+wander_radius = 70.0
+wander_pause_min = 0.6
+wander_pause_max = 1.8
+wander_player_bias = 0.5
+engage_radius = 200.0
+disengage_radius = 280.0
+attack_range = 40.0
+attack_damage = 1
+windup_time = 0.4
+windup_backstep_speed = 22.0
+windup_blink_rate = 12.0
+lunge_speed = 230.0
+lunge_time = 0.16
+recover_time = 0.55
+attack_cooldown = 0.6
+attack_knockback = 170.0
+attack_hitbox_size = Vector2(26, 22)
+attack_hitbox_offset = 18.0
+contact_damage = 1
+contact_knockback = 140.0
+death_anim_time = 0.5
+death_fade_time = 0.4
+spawn_time = 0.7
