@@ -36,6 +36,19 @@ func direction() -> Vector2:
 	return Vector2.RIGHT.rotated(_rng.randf() * TAU)
 
 
+## Generatore separato e deterministico per un contenuto (stanza, piano): non dipende
+## da quanti numeri casuali ha già consumato il gameplay.
+func derived(salt: int) -> RandomNumberGenerator:
+	var derived_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	derived_rng.seed = hash([run_seed, salt])
+	return derived_rng
+
+
+## Riparte da un seed noto senza cambiare il seed della run (es. all'ingresso di una stanza).
+func reseed(value: int) -> void:
+	_rng.seed = hash([run_seed, value])
+
+
 ## Stato interno, da salvare nel RunState per riprendere la sequenza.
 func get_state() -> int:
 	return _rng.state
