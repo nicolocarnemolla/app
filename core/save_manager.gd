@@ -20,7 +20,8 @@ var meta: MetaState = MetaState.new()
 var run: RunState = null
 
 
-func _ready() -> void:
+## In _enter_tree e non in _ready: la scena principale legge il MetaState già nel suo _enter_tree.
+func _enter_tree() -> void:
 	load_meta()
 
 

@@ -4,11 +4,9 @@ extends Node
 
 const CATALOG_PATH: String = "res://data/meta_catalog.tres"
 
-var catalog: MetaCatalog = null
-
-
-func _ready() -> void:
-	catalog = load(CATALOG_PATH) as MetaCatalog
+## Caricato subito alla creazione dell'autoload: la scena principale usa Meta già nel suo _enter_tree,
+## che nel gioco esportato avviene prima del _ready degli autoload.
+var catalog: MetaCatalog = load(CATALOG_PATH) as MetaCatalog
 
 
 func state() -> MetaState:
