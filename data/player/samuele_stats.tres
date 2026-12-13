@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3]
+
+[ext_resource type="Script" path="res://core/resources/player_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 6
+hurt_invulnerability_time = 0.8
+hurt_stun_time = 0.2
+invulnerability_blink_rate = 15.0
+knockback_taken_multiplier = 1.0
+move_speed = 110.0
+acceleration_time = 0.06
+deceleration_time = 0.05
+attack_damage = 1
+attack_duration = 0.35
+attack_active_start = 0.1
+attack_active_end = 0.22
+combo_window = 0.15
+combo_hits = 2
+combo_finisher_damage = 1
+attack_radius = 34.0
+attack_arc_degrees = 130.0
+attack_origin_height = 16.0
+attack_step_speed = 45.0
+attack_knockback = 150.0
+combo_finisher_knockback = 230.0
+dodge_duration = 0.25
+dodge_speed = 280.0
+dodge_cooldown = 0.6
+dodge_ghost_interval = 0.04
+cast_damage = 2
+cast_cooldown = 1.5
+cast_duration = 0.4
+cast_release_time = 0.22
+bolt_speed = 220.0
+bolt_lifetime = 1.6
+bolt_knockback = 120.0
+input_buffer_time = 0.1
