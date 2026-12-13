@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TouchConfig" format=3]
+
+[ext_resource type="Script" path="res://core/resources/touch_config.gd" id="1_touch"]
+
+[resource]
+script = ExtResource("1_touch")
+joystick_radius = 60.0
+joystick_deadzone = 0.15
+joystick_zone_width = 0.5
+joystick_opacity = 0.45
+attack_button_radius = 34.0
+small_button_radius = 24.0
+attack_button_offset = Vector2(-62, -62)
+dodge_button_offset = Vector2(-128, -40)
+cast_button_offset = Vector2(-50, -138)
+button_opacity = 0.5
+force_visible = false

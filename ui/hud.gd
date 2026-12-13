@@ -1,0 +1,34 @@
+class_name Hud
+extends CanvasLayer
+## HUD: cuori in alto a sinistra, ondata in alto al centro, banner a inizio ondata.
+
+@onready var hearts: HeartsDisplay = $Root/TopLeft/Hearts
+@onready var cast_icon: CooldownIcon = $Root/TopLeft/CastIcon
+@onready var wave_label: Label = $Root/WaveLabel
+@onready var banner: Label = $Root/Banner
+
+var _banner_tween: Tween
+
+
+func _ready() -> void:
+	banner.modulate.a = 0.0
+	wave_label.text = ""
+
+
+func bind_player(player: Player) -> void:
+	player.health_changed.connect(hearts.set_health)
+	hearts.set_health(player.health.current, player.health.max_health)
+
+
+func show_wave(wave_number: int, total: int) -> void:
+	wave_label.text = "Ondata %d / %d" % [wave_number, total]
+	banner.text = "Ondata %d" % wave_number
+	if _banner_tween != null and _banner_tween.is_valid():
+		_banner_tween.kill()
+	banner.modulate.a = 0.0
+	banner.scale = Vector2.ONE * 1.3
+	_banner_tween = create_tween()
+	_banner_tween.set_parallel(true)
+	_banner_tween.tween_property(banner, "modulate:a", 1.0, 0.2)
+	_banner_tween.tween_property(banner, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.chain().tween_property(banner, "modulate:a", 0.0, 0.5).set_delay(0.9)

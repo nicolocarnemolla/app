@@ -1,0 +1,13 @@
+CREDITI
+
+Gioco: progetto per Samuele (titolo provvisorio)
+
+Grafica
+- In questa versione i personaggi e i tile sono segnaposto generati dal gioco.
+- Quando verranno aggiunti gli sprite LPC, elencare qui TUTTI gli autori
+  indicati dal Universal LPC Spritesheet Character Generator (file credits
+  esportato insieme al PNG) e quelli dei tile LPC di OpenGameArt.
+  Licenze: CC-BY-SA 3.0 / GPL 3.0 (vedi le singole voci).
+
+Motore
+- Godot Engine (MIT) — godotengine.org

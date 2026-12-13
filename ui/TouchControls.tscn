@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="1_touch"]
+[ext_resource type="Resource" path="res://data/ui/touch_config.tres" id="2_config"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 5
+
+[node name="Pad" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_touch")
+config = ExtResource("2_config")
