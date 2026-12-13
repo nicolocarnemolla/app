@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/boss/vharg_visual.tres" id="2_ext"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Werewolf.tscn" id="3_summon"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Vharg, il Capobranco"
+visual = ExtResource("2_ext")
+max_health = 64
+move_speed = 52.0
+attack_cooldown = 0.4
+sweep_damage = 2
+summon_scene = ExtResource("3_summon")
+summon_phase = 2
+summon_count = 2
+summon_every = 4
+max_minions = 2
+charge_every = 2
+charge_windup = 0.75
+charge_speed = 380.0
+charge_time = 0.55
+charge_width = 30.0
+charge_damage = 2

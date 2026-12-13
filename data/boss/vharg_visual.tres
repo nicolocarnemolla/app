@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterVisual" format=3]
+
+[ext_resource type="Script" path="res://core/resources/character_visual.gd" id="1_visual"]
+[ext_resource type="Resource" path="res://data/lpc_layouts/lpc_standard.tres" id="2_layout"]
+
+[resource]
+script = ExtResource("1_visual")
+sprite_path = "res://assets/sprites/boss_vharg.png"
+layout = ExtResource("2_layout")
+scale = 1.4
+placeholder_body = Color(0.45, 0.45, 0.5, 1)
+placeholder_accent = Color(0.6, 0.2, 0.2, 1)
+placeholder_size = Vector2i(32, 48)

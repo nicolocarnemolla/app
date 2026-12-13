@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/boss/sssarath_visual.tres" id="2_ext"]
+[ext_resource type="PackedScene" path="res://entities/enemies/GiantRat.tscn" id="3_summon"]
+[ext_resource type="Resource" path="res://data/projectiles/swamp_orb.tres" id="4_volley"]
+[ext_resource type="Resource" path="res://data/projectiles/poison_shard.tres" id="5_ring"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Sssarath, Regina delle Paludi"
+visual = ExtResource("2_ext")
+max_health = 70
+move_speed = 46.0
+attack_cooldown = 0.5
+sweep_damage = 2
+summon_scene = ExtResource("3_summon")
+summon_count = 3
+summon_every = 3
+max_minions = 4
+volley_every = 2
+volley_projectile = ExtResource("4_volley")
+volley_count = 3
+volley_spread_degrees = 40.0
+volley_shots = 2
+volley_interval = 0.35
+volley_windup = 0.75
+ring_projectile = ExtResource("5_ring")
+ring_phase = 2
+ring_every = 4
+ring_count = 14

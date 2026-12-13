@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/boss/gorbaduk_visual.tres" id="2_ext"]
+[ext_resource type="PackedScene" path="res://entities/enemies/GoblinBomber.tscn" id="3_summon"]
+[ext_resource type="Resource" path="res://data/projectiles/ember_bolt.tres" id="4_volley"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Gorbadûk, Signore della Forgia"
+visual = ExtResource("2_ext")
+max_health = 76
+move_speed = 40.0
+attack_cooldown = 0.5
+sweep_damage = 2
+summon_scene = ExtResource("3_summon")
+summon_count = 2
+summon_every = 5
+max_minions = 2
+slam_every = 2
+slam_windup = 0.95
+slam_radius = 76.0
+slam_damage = 2
+volley_every = 3
+volley_phase = 2
+volley_projectile = ExtResource("4_volley")
+volley_count = 5
+volley_spread_degrees = 60.0
+volley_shots = 2
+volley_interval = 0.3
+volley_windup = 0.8

@@ -1,0 +1,44 @@
+{
+ "layers": [
+  {
+   "path": "cape/tattered/bg",
+   "multiply": [
+    90,
+    40,
+    40
+   ]
+  },
+  {
+   "path": "body/bodies/muscular",
+   "colorize": [
+    95,
+    90,
+    92
+   ]
+  },
+  {
+   "path": "legs/pants/muscular",
+   "multiply": [
+    70,
+    55,
+    45
+   ]
+  },
+  {
+   "path": "head/heads/wolf/male",
+   "colorize": [
+    190,
+    190,
+    205
+   ]
+  },
+  {
+   "path": "cape/tattered/fg",
+   "multiply": [
+    90,
+    40,
+    40
+   ]
+  }
+ ]
+}

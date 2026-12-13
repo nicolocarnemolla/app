@@ -1,13 +1,25 @@
 class_name Boss
 extends CharacterBody2D
-## Morvath, il Re senza Tomba. Ogni attacco ha un preavviso leggibile:
+## Boss guidato dai dati (BossData). Ogni attacco ha un preavviso leggibile:
 ## - fendente ad ampio arco (settore rosso che si riempie a terra);
-## - evocazione di scheletri (cerchi runici dove compariranno);
-## - fase 2 (sotto il 50%): anello di schegge d'osso (cerchio che si stringe), più veloce.
+## - evocazione di servitori (cerchi runici dove compariranno);
+## - anello di proiettili (cerchio che si stringe);
+## - carica in linea retta (corsia rossa a terra);
+## - raffica di proiettili a ventaglio (linee di mira);
+## - schianto ad area (cerchio che si riempie).
+## Sotto la soglia di vita inizia la fase 2: più veloce, con preavvisi più brevi (mai sotto 0,5 s).
 
 signal died
 
-enum State { INTRO, CHASE, SWEEP_WINDUP, SWEEP, RECOVER, SUMMON, RING_WINDUP, RING, PHASE_SHIFT, DEAD }
+enum State { INTRO, CHASE, SWEEP_WINDUP, SWEEP, RECOVER, SUMMON, RING_WINDUP, RING, PHASE_SHIFT, DEAD,
+	CHARGE_WINDUP, CHARGE, VOLLEY_WINDUP, VOLLEY, SLAM_WINDUP, SLAM }
+
+const WINDUP_STATES: Array[State] = [State.SWEEP_WINDUP, State.RING_WINDUP, State.PHASE_SHIFT, State.SUMMON,
+	State.CHARGE_WINDUP, State.VOLLEY_WINDUP, State.SLAM_WINDUP]
+## Preavviso minimo in fase 2.
+const MIN_WINDUP: float = 0.5
+## Frazione del preavviso della raffica in cui la mira segue ancora Samuele.
+const VOLLEY_AIM_TRACK: float = 0.6
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/projectiles/EnemyProjectile.tscn")
 const ARC_SEGMENTS: int = 12
@@ -30,6 +42,9 @@ var facing: Vector2 = Vector2.DOWN
 var attacks_done: int = 0
 var minions: Array[EnemyBase] = []
 var status: StatusEffects
+## Hitbox della carica e dello schianto (create a codice).
+var charge_hitbox: Hitbox
+var slam_hitbox: Hitbox
 
 var _state_time: float = 0.0
 var _move_velocity: Vector2 = Vector2.ZERO
@@ -38,6 +53,7 @@ var _cooldown_left: float = 0.0
 var _summon_points: Array[Vector2] = []
 var _ring_fired: int = 0
 var _chase_time: float = 0.0
+var _volley_fired: int = 0
 
 
 func _ready() -> void:
@@ -57,6 +73,8 @@ func _ready() -> void:
 	for p: Vector2 in _arc_points(data.sweep_radius):
 		points.append(p)
 	sweep_shape.polygon = points
+	charge_hitbox = _make_hitbox(data.charge_width * 0.5, data.charge_damage, data.charge_knockback)
+	slam_hitbox = _make_hitbox(data.slam_radius, data.slam_damage, data.slam_knockback)
 	status = StatusEffects.new()
 	status.head_height = 64.0
 	status.stun_multiplier = data.stun_multiplier
@@ -76,7 +94,27 @@ func speed() -> float:
 
 
 func windup(base: float) -> float:
-	return base * (data.phase2_windup_multiplier if phase == 2 else 1.0)
+	if phase != 2:
+		return base
+	return maxf(base * data.phase2_windup_multiplier, minf(base, MIN_WINDUP))
+
+
+## Hitbox circolare per la carica e lo schianto.
+func _make_hitbox(radius: float, damage: int, knockback_force: float) -> Hitbox:
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = radius
+	var hitbox: Hitbox = Hitbox.new()
+	hitbox.collision_layer = 0
+	hitbox.collision_mask = 8
+	hitbox.position = Vector2(0, -10)
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	shape.shape = circle
+	hitbox.add_child(shape)
+	hitbox.source = self
+	hitbox.damage = damage
+	hitbox.knockback_force = knockback_force
+	add_child(hitbox)
+	return hitbox
 
 
 func _physics_process(delta: float) -> void:
@@ -128,6 +166,47 @@ func _physics_process(delta: float) -> void:
 			_blink()
 			if _state_time >= data.phase_shift_time:
 				_enter_state(State.CHASE)
+		State.CHARGE_WINDUP:
+			_blink()
+			_move_velocity = Vector2.ZERO
+			queue_redraw()
+			if _state_time >= windup(data.charge_windup):
+				_enter_state(State.CHARGE)
+		State.CHARGE:
+			_move_velocity = _attack_dir * data.charge_speed * (data.phase2_speed_multiplier if phase == 2 else 1.0)
+			if Engine.get_physics_frames() % 3 == 0:
+				Fx.dodge_ghost(sprite.current_frame_texture(), sprite.global_position, sprite.offset)
+			if _state_time >= data.charge_time or (_state_time > 0.08 and get_slide_collision_count() > 0):
+				if get_slide_collision_count() > 0:
+					Game.shake(0.45)
+				_move_velocity = Vector2.ZERO
+				_enter_state(State.RECOVER)
+		State.VOLLEY_WINDUP:
+			_blink()
+			_move_velocity = Vector2.ZERO
+			if target != null and _state_time < windup(data.volley_windup) * VOLLEY_AIM_TRACK:
+				_attack_dir = (global_position + Vector2(0, -24)).direction_to(target.global_position + Vector2(0, -14))
+				facing = Player.snap_to_four(_attack_dir)
+			queue_redraw()
+			if _state_time >= windup(data.volley_windup):
+				_enter_state(State.VOLLEY)
+		State.VOLLEY:
+			_move_velocity = Vector2.ZERO
+			if _volley_fired < data.volley_shots and _state_time >= float(_volley_fired) * data.volley_interval:
+				_fire_volley()
+				_volley_fired += 1
+			if _volley_fired >= data.volley_shots and _state_time >= float(data.volley_shots) * data.volley_interval:
+				_enter_state(State.RECOVER)
+		State.SLAM_WINDUP:
+			_blink()
+			_move_velocity = Vector2.ZERO
+			queue_redraw()
+			if _state_time >= windup(data.slam_windup):
+				_enter_state(State.SLAM)
+		State.SLAM:
+			_move_velocity = Vector2.ZERO
+			if _state_time >= data.slam_active_time:
+				_enter_state(State.RECOVER)
 		State.DEAD:
 			_move_velocity = Vector2.ZERO
 			var fade: float = clampf((_state_time - data.death_time * 0.5) / (data.death_time * 0.5), 0.0, 1.0)
@@ -148,10 +227,12 @@ func _enter_state(new_state: State) -> void:
 	var old_state: State = state
 	state = new_state
 	_state_time = 0.0
-	if old_state in [State.SWEEP_WINDUP, State.RING_WINDUP, State.PHASE_SHIFT, State.SUMMON]:
+	if old_state in WINDUP_STATES:
 		sprite.set_flash(Game.feel.telegraph_flash_color, 0.0)
 		queue_redraw()
 	sweep_hitbox.active = new_state == State.SWEEP
+	charge_hitbox.active = new_state == State.CHARGE
+	slam_hitbox.active = new_state == State.SLAM
 	contact_hitbox.active = new_state != State.INTRO and new_state != State.DEAD
 	hurtbox.invulnerable = new_state == State.INTRO or new_state == State.DEAD or new_state == State.PHASE_SHIFT
 	var dir_name: StringName = Player.direction_name(facing)
@@ -201,6 +282,36 @@ func _enter_state(new_state: State) -> void:
 			Game.shake(0.7)
 			if room != null:
 				room.hud.show_banner("%s si infuria!" % data.display_name)
+		State.CHARGE_WINDUP:
+			_aim_at_target()
+			sprite.play_dir(&"walk", Player.direction_name(facing), -1.0, true)
+			sprite.pause()
+			Audio.play(Audio.ENEMY_TELEGRAPH)
+		State.CHARGE:
+			charge_hitbox.knockback_direction = _attack_dir
+			sprite.play_dir(&"walk", Player.direction_name(facing), 0.3)
+			Audio.play(Audio.DODGE)
+		State.VOLLEY_WINDUP:
+			_aim_at_target()
+			sprite.play_dir(&"spellcast", Player.direction_name(facing), -1.0, true)
+			sprite.pause()
+			sprite.frame = 2
+			Audio.play(Audio.ENEMY_TELEGRAPH)
+		State.VOLLEY:
+			_volley_fired = 0
+			sprite.play()
+		State.SLAM_WINDUP:
+			sprite.play_dir(&"slash", dir_name, -1.0, true)
+			sprite.pause()
+			sprite.frame = 1
+			Audio.play(Audio.ENEMY_TELEGRAPH)
+		State.SLAM:
+			slam_hitbox.knockback_direction = Vector2.ZERO
+			sprite.play_dir(&"slash", dir_name, data.slam_active_time + 0.25, true)
+			sprite.frame = 3
+			Fx.nova(global_position, data.slam_radius, Color(1, 0.45, 0.2))
+			Audio.play(Audio.HIT)
+			Game.shake(0.6)
 		State.DEAD:
 			sprite.play_dir(&"hurt", dir_name, data.death_time * 0.5, true)
 			hurtbox.enabled = false
@@ -216,11 +327,20 @@ func _update_chase(delta: float, target: Player) -> void:
 	_chase_time += delta
 	if _cooldown_left <= 0.0:
 		var next_attack: int = attacks_done + 1
-		if phase == 2 and next_attack % data.ring_every == 0 and data.ring_projectile != null:
+		if _due(next_attack, data.ring_every, data.ring_phase) and data.ring_projectile != null:
 			_enter_state(State.RING_WINDUP)
 			return
-		if next_attack % data.summon_every == 0 and _alive_minions() < data.max_minions and data.summon_scene != null:
+		if _due(next_attack, data.summon_every, data.summon_phase) and _alive_minions() < data.max_minions and data.summon_scene != null:
 			_enter_state(State.SUMMON)
+			return
+		if _due(next_attack, data.slam_every, data.slam_phase):
+			_enter_state(State.SLAM_WINDUP)
+			return
+		if _due(next_attack, data.volley_every, data.volley_phase) and data.volley_projectile != null:
+			_enter_state(State.VOLLEY_WINDUP)
+			return
+		if _due(next_attack, data.charge_every, data.charge_phase):
+			_enter_state(State.CHARGE_WINDUP)
 			return
 		var distance: float = global_position.distance_to(target.global_position)
 		if distance <= data.sweep_trigger_range:
@@ -234,6 +354,37 @@ func _update_chase(delta: float, target: Player) -> void:
 	_move_velocity = _move_velocity.move_toward(dir * speed(), speed() * 6.0 * delta)
 	facing = Player.snap_to_four(dir)
 	sprite.play_dir(&"walk", Player.direction_name(facing))
+
+
+## L'attacco è attivo, la fase è quella giusta e tocca a lui (ogni `every` attacchi).
+func _due(next_attack: int, every: int, min_phase: int) -> bool:
+	return every > 0 and phase >= min_phase and next_attack % every == 0
+
+
+func _aim_at_target() -> void:
+	var target: Player = _get_target()
+	if target != null:
+		_attack_dir = global_position.direction_to(target.global_position)
+	if _attack_dir == Vector2.ZERO:
+		_attack_dir = facing
+	facing = Player.snap_to_four(_attack_dir)
+
+
+func _fire_volley() -> void:
+	var origin: Vector2 = global_position + Vector2(0, -24)
+	var n: int = maxi(1, data.volley_count)
+	var spread: float = deg_to_rad(data.volley_spread_degrees)
+	for i: int in n:
+		var angle: float = 0.0 if n == 1 else lerpf(-spread * 0.5, spread * 0.5, float(i) / float(n - 1))
+		var shot: EnemyProjectile = Pools.acquire(PROJECTILE_SCENE) as EnemyProjectile
+		shot.launch(origin, _attack_dir.rotated(angle), data.volley_projectile, self)
+	Audio.play(Audio.CAST)
+	Game.shake(0.2)
+
+
+## Lunghezza della corsia della carica.
+func charge_length() -> float:
+	return data.charge_speed * (data.phase2_speed_multiplier if phase == 2 else 1.0) * data.charge_time
 
 
 func _blink() -> void:
@@ -298,6 +449,31 @@ func _arc_points(radius: float) -> PackedVector2Array:
 func _draw() -> void:
 	var color: Color = Game.feel.telegraph_flash_color
 	match state:
+		State.CHARGE_WINDUP:
+			var progress: float = clampf(_state_time / windup(data.charge_windup), 0.0, 1.0)
+			var origin: Vector2 = Vector2(0, -6)
+			var side: Vector2 = _attack_dir.orthogonal() * data.charge_width * 0.5
+			var far: Vector2 = origin + _attack_dir * charge_length()
+			draw_colored_polygon(PackedVector2Array([origin + side, far + side, far - side, origin - side]), Color(color, 0.18))
+			var filled: Vector2 = origin + _attack_dir * charge_length() * progress
+			draw_colored_polygon(PackedVector2Array([origin + side * 0.7, filled + side * 0.7, filled - side * 0.7, origin - side * 0.7]), Color(color, 0.45))
+			draw_polyline(PackedVector2Array([origin + side, far + side, far - side, origin - side, origin + side]), Color(color, 0.8), 1.5)
+		State.VOLLEY_WINDUP:
+			var progress: float = clampf(_state_time / windup(data.volley_windup), 0.0, 1.0)
+			var n: int = maxi(1, data.volley_count)
+			var spread: float = deg_to_rad(data.volley_spread_degrees)
+			var origin: Vector2 = Vector2(0, -24)
+			for i: int in n:
+				var angle: float = 0.0 if n == 1 else lerpf(-spread * 0.5, spread * 0.5, float(i) / float(n - 1))
+				var dir: Vector2 = _attack_dir.rotated(angle)
+				draw_line(origin + dir * 14.0, origin + dir * lerpf(40.0, 150.0, progress), Color(color, 0.25 + 0.45 * progress), 1.5)
+		State.SLAM_WINDUP:
+			var progress: float = clampf(_state_time / windup(data.slam_windup), 0.0, 1.0)
+			draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.6))
+			draw_circle(Vector2.ZERO, data.slam_radius, Color(color, 0.15))
+			draw_circle(Vector2.ZERO, data.slam_radius * progress, Color(color, 0.35))
+			draw_arc(Vector2.ZERO, data.slam_radius, 0.0, TAU, 40, Color(color, 0.85), 2.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		State.SWEEP_WINDUP:
 			var progress: float = clampf(_state_time / windup(data.sweep_windup), 0.0, 1.0)
 			var origin: Vector2 = sweep_hitbox.position

@@ -139,6 +139,8 @@ func _run_all() -> void:
 	_test_relic_catalog()
 	await _test_relics()
 	await _test_new_enemies()
+	await _test_new_bosses()
+	await _test_final_victory()
 	SaveManager.reset_all()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
 	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
@@ -1308,4 +1310,113 @@ func _test_new_enemies() -> void:
 	_check(room.player.health.current < hp, "l'esplosione ferisce Samuele")
 	_check(neighbour.health.current < neighbour_hp, "l'esplosione ferisce anche i nemici vicini")
 	room.waves.stop()
+	SaveManager.reset_all()
+
+
+## Carica la stanza del boss del bioma `index` della campagna (campagna di un solo bioma).
+func _load_boss_room(index: int) -> Room:
+	var campaign: CampaignConfig = load(Run.CAMPAIGN_PATH) as CampaignConfig
+	var floor_config: FloorConfig = campaign.floors[index]
+	Run.start_new_run(TEST_SEED, floor_config)
+	return await _load_run_room(TEST_SEED, _boss_node_id(), floor_config)
+
+
+## Aspetta che il boss entri in `windup_state` e poi in `active_state`; restituisce la durata del preavviso.
+func _wait_boss_attack(boss: Boss, windup_state: Boss.State, active_state: Boss.State, frames: int) -> float:
+	var windup_frames: int = 0
+	var reached: bool = false
+	for i: int in frames:
+		await _frames(1)
+		if boss.state == windup_state:
+			windup_frames += 1
+		elif boss.state == active_state and windup_frames > 0:
+			reached = true
+			break
+	return float(windup_frames) / float(Engine.physics_ticks_per_second) if reached else -1.0
+
+
+func _test_new_bosses() -> void:
+	print("[Boss dei biomi 2-5]")
+	SaveManager.reset_all()
+	var expected: Array[String] = ["Vharg", "Gorbad", "Sssarath", "Malvorn"]
+	for index: int in range(1, 5):
+		var room: Room = await _load_boss_room(index)
+		var boss: Boss = room.boss
+		_check(boss != null and boss.data.display_name.begins_with(expected[index - 1]) and FileAccess.file_exists(boss.data.visual.sprite_path), "%s compare nella stanza del boss del suo bioma" % boss.data.display_name)
+		var player: Player = room.player
+		await _seconds(boss.data.intro_time + 0.1)
+		var d: BossData = boss.data
+		var checks: Array[String] = []
+		# Ogni attacco nuovo del boss: si forza il turno e si misura il preavviso.
+		if d.charge_every > 0 and d.charge_phase == 1:
+			boss._enter_state(Boss.State.CHASE)
+			boss.attacks_done = d.charge_every - 1
+			boss._cooldown_left = 0.0
+			player.global_position = boss.global_position + Vector2(90, 0)
+			player.health.current = player.health.max_health
+			var hp: int = player.health.current
+			var t: float = await _wait_boss_attack(boss, Boss.State.CHARGE_WINDUP, Boss.State.CHARGE, 120)
+			await _seconds(d.charge_time)
+			_check(t >= 0.5 and player.health.current < hp, "%s: carica con corsia di preavviso (%.2f s) che ferisce Samuele" % [d.display_name, t])
+			checks.append("carica")
+			await _seconds(1.2)
+		if d.slam_every > 0 and d.slam_phase == 1:
+			boss._enter_state(Boss.State.CHASE)
+			boss.attacks_done = d.slam_every - 1
+			boss._cooldown_left = 0.0
+			player.global_position = boss.global_position + Vector2(40, 0)
+			player.health.current = player.health.max_health
+			var hp2: int = player.health.current
+			var t2: float = await _wait_boss_attack(boss, Boss.State.SLAM_WINDUP, Boss.State.SLAM, 120)
+			await _frames(3)
+			_check(t2 >= 0.5 and player.health.current < hp2, "%s: schianto con cerchio di preavviso (%.2f s) che ferisce Samuele" % [d.display_name, t2])
+			checks.append("schianto")
+			await _seconds(1.2)
+		if d.volley_every > 0 and d.volley_projectile != null:
+			if d.volley_phase > 1:
+				boss.health.take_damage(ceili(boss.health.max_health * (1.0 - d.phase2_threshold)) + 1)
+				boss.hurtbox.receive_hit(_hit(1))
+				await _seconds(d.phase_shift_time + 0.1)
+			boss._enter_state(Boss.State.CHASE)
+			boss.attacks_done = d.volley_every - 1
+			boss._cooldown_left = 0.0
+			player.global_position = boss.global_position + Vector2(0, 110)
+			var t3: float = await _wait_boss_attack(boss, Boss.State.VOLLEY_WINDUP, Boss.State.VOLLEY, 120)
+			await _frames(2)
+			var shots: int = 0
+			for child: Node in Pools.get_children():
+				var shot: EnemyProjectile = child as EnemyProjectile
+				if shot != null and shot.active:
+					shots += 1
+			_check(t3 >= 0.5 and shots >= d.volley_count, "%s: raffica di %d proiettili dopo la linea di mira (%.2f s)" % [d.display_name, shots, t3])
+			checks.append("raffica")
+		_check(not checks.is_empty(), "%s usa gli attacchi nuovi: %s" % [d.display_name, ", ".join(checks)])
+		# Fase 2: i preavvisi restano leggibili.
+		boss.phase = 2
+		var min_windup: float = minf(minf(boss.windup(d.sweep_windup), boss.windup(d.charge_windup)), minf(boss.windup(d.slam_windup), boss.windup(d.volley_windup)))
+		_check(min_windup >= 0.5, "%s: in fase 2 nessun preavviso sotto 0,5 s (%.2f)" % [d.display_name, min_windup])
+		boss.health.take_damage(999)
+		await _seconds(0.3)
+		room.waves.stop()
+	SaveManager.reset_all()
+
+
+func _test_final_victory() -> void:
+	print("[Vittoria dopo il quinto boss]")
+	SaveManager.reset_all()
+	_release_all_actions()
+	Pools.release_all()
+	Run.start_new_run(TEST_SEED)
+	Run.state.floor_index = Run.biome_count() - 1
+	Run._generate_floor()
+	Run.state.current_node = Run.nodes.size() - 1
+	var previous: Node = get_tree().current_scene
+	get_tree().change_scene_to_file(ROOM_SCENE)
+	var room: Room = await _wait_new_room(previous)
+	_check(room.boss != null and room.boss.data.display_name.begins_with("Malvorn") and Run.is_last_biome(), "il quinto bioma finisce con Malvorn")
+	room.player.hurtbox.enabled = false
+	await _seconds(room.boss.data.intro_time + 0.1)
+	room.boss.health.take_damage(999)
+	await get_tree().create_timer(Game.feel.end_screen_delay + 1.2, true, false, true).timeout
+	_check(Run.finished and Run.victory and room.end_screen.shown and room.passage == null, "sconfitto il quinto boss la run è vinta")
 	SaveManager.reset_all()

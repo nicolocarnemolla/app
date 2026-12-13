@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CharacterVisual" format=3]
+
+[ext_resource type="Script" path="res://core/resources/character_visual.gd" id="1_visual"]
+[ext_resource type="Resource" path="res://data/lpc_layouts/lpc_standard.tres" id="2_layout"]
+[ext_resource type="Script" path="res://core/resources/lpc_overlay.gd" id="3_overlay"]
+[ext_resource type="Script" path="res://core/resources/lpc_animation.gd" id="4_anim"]
+
+[sub_resource type="Resource" id="SlashAnim"]
+script = ExtResource("4_anim")
+name = &"slash"
+row = 0
+frame_count = 6
+fps = 12.0
+
+[sub_resource type="Resource" id="SwordBehind"]
+script = ExtResource("3_overlay")
+sprite_path = "res://assets/sprites/boss_morvath_slash_behind.png"
+frame_size = Vector2i(192, 192)
+animation = SubResource("SlashAnim")
+behind_character = true
+
+[sub_resource type="Resource" id="SwordFront"]
+script = ExtResource("3_overlay")
+sprite_path = "res://assets/sprites/boss_morvath_slash_front.png"
+frame_size = Vector2i(192, 192)
+animation = SubResource("SlashAnim")
+
+[resource]
+script = ExtResource("1_visual")
+sprite_path = "res://assets/sprites/boss_malvorn.png"
+layout = ExtResource("2_layout")
+overlays = Array[ExtResource("3_overlay")]([SubResource("SwordBehind"), SubResource("SwordFront")])
+scale = 1.5
+placeholder_body = Color(0.2, 0.15, 0.3, 1)
+placeholder_accent = Color(0.6, 0.3, 0.9, 1)
+placeholder_size = Vector2i(32, 48)

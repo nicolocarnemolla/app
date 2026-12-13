@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/boss/malvorn_visual.tres" id="2_ext"]
+[ext_resource type="PackedScene" path="res://entities/enemies/SpectralGuard.tscn" id="3_summon"]
+[ext_resource type="Resource" path="res://data/projectiles/shadow_orb.tres" id="4_volley"]
+[ext_resource type="Resource" path="res://data/projectiles/shadow_shard.tres" id="5_ring"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Malvorn, il Signore senza Volto"
+visual = ExtResource("2_ext")
+max_health = 96
+move_speed = 48.0
+attack_cooldown = 0.45
+sweep_damage = 2
+summon_scene = ExtResource("3_summon")
+summon_phase = 2
+summon_count = 2
+summon_every = 6
+max_minions = 2
+charge_every = 3
+charge_windup = 0.8
+charge_speed = 400.0
+charge_time = 0.5
+charge_damage = 2
+volley_every = 2
+volley_projectile = ExtResource("4_volley")
+volley_count = 5
+volley_spread_degrees = 50.0
+volley_windup = 0.8
+slam_every = 4
+slam_phase = 2
+slam_radius = 84.0
+slam_windup = 0.9
+ring_projectile = ExtResource("5_ring")
+ring_phase = 2
+ring_every = 5
+ring_count = 14

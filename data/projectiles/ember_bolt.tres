@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 170.0
+damage = 1
+lifetime = 2.4
+radius = 4.0
+knockback = 120.0
+color = Color(1, 0.8, 0.4, 1)
+glow_color = Color(1, 0.35, 0.1, 0.5)
