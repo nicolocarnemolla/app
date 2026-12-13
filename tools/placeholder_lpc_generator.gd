@@ -30,7 +30,7 @@ static func _draw_frame(img: Image, origin: Vector2i, layout: LpcLayout, visual:
 	var body_w: int = visual.placeholder_size.x
 	var body_h: int = visual.placeholder_size.y
 	var feet_y: int = origin.y + fh - layout.feet_margin
-	var cx: int = origin.x + fw / 2
+	var cx: int = origin.x + (fw >> 1)
 	var body: Color = visual.placeholder_body
 	var accent: Color = visual.placeholder_accent
 	var bob: int = 0
@@ -46,7 +46,7 @@ static func _draw_frame(img: Image, origin: Vector2i, layout: LpcLayout, visual:
 		_:
 			pass
 
-	var rect: Rect2i = Rect2i(cx - body_w / 2, feet_y - body_h + bob, body_w, body_h)
+	var rect: Rect2i = Rect2i(cx - (body_w >> 1), feet_y - body_h + bob, body_w, body_h)
 	_fill(img, rect.grow(1), OUTLINE)
 	_fill(img, rect, body)
 	# Ombreggiatura laterale per dare volume.

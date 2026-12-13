@@ -2,10 +2,14 @@ class_name Hud
 extends CanvasLayer
 ## HUD: cuori in alto a sinistra, ondata in alto al centro, banner a inizio ondata.
 
+## Contatore FPS per la verifica dei 60 fps sul telefono (M1).
+@export var show_fps: bool = true
+
 @onready var hearts: HeartsDisplay = $Root/TopLeft/Hearts
 @onready var cast_icon: CooldownIcon = $Root/TopLeft/CastIcon
 @onready var wave_label: Label = $Root/WaveLabel
 @onready var banner: Label = $Root/Banner
+@onready var fps_label: Label = $Root/FpsLabel
 
 var _banner_tween: Tween
 
@@ -13,6 +17,12 @@ var _banner_tween: Tween
 func _ready() -> void:
 	banner.modulate.a = 0.0
 	wave_label.text = ""
+	fps_label.visible = show_fps
+
+
+func _process(_delta: float) -> void:
+	if show_fps:
+		fps_label.text = "%d fps" % Engine.get_frames_per_second()
 
 
 func bind_player(player: Player) -> void:

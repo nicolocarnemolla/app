@@ -67,6 +67,8 @@ static func _make_tileset(size: int) -> TileSet:
 
 static func _make_atlas_image(size: int) -> Image:
 	var img: Image = Image.create_empty(size * 4, size, false, Image.FORMAT_RGBA8)
+	var half: int = size >> 1
+	var third: int = floori(size / 3.0)
 	var floor_color: Color = Color(0.17, 0.16, 0.19)
 	var mortar: Color = Color(0.11, 0.1, 0.12)
 	# Pavimento a lastre.
@@ -75,8 +77,8 @@ static func _make_atlas_image(size: int) -> Image:
 		img.fill_rect(Rect2i(ox, 0, size, size), floor_color if i == 0 else floor_color.darkened(0.08))
 		img.fill_rect(Rect2i(ox, 0, size, 1), mortar)
 		img.fill_rect(Rect2i(ox, 0, 1, size), mortar)
-		img.fill_rect(Rect2i(ox, size / 2, size, 1), mortar)
-		img.fill_rect(Rect2i(ox + size / 2, 0, 1, size / 2), mortar)
+		img.fill_rect(Rect2i(ox, half, size, 1), mortar)
+		img.fill_rect(Rect2i(ox + half, 0, 1, half), mortar)
 		img.fill_rect(Rect2i(ox + 1, 1, size - 2, 1), floor_color.lightened(0.06))
 	# Variante: crepa e muschio.
 	var crack: Color = Color(0.08, 0.08, 0.09)
@@ -87,10 +89,10 @@ static func _make_atlas_image(size: int) -> Image:
 	# Muro: faccia superiore chiara, fronte scura.
 	var wx: int = size * 2
 	img.fill_rect(Rect2i(wx, 0, size, size), Color(0.3, 0.28, 0.33))
-	img.fill_rect(Rect2i(wx, size * 2 / 3, size, size / 3), Color(0.2, 0.18, 0.22))
+	img.fill_rect(Rect2i(wx, size - third, size, third), Color(0.2, 0.18, 0.22))
 	img.fill_rect(Rect2i(wx, 0, size, 1), Color(0.42, 0.4, 0.46))
-	img.fill_rect(Rect2i(wx, size / 3, size, 1), Color(0.23, 0.21, 0.25))
-	img.fill_rect(Rect2i(wx + size / 2, 0, 1, size / 3), Color(0.23, 0.21, 0.25))
+	img.fill_rect(Rect2i(wx, third, size, 1), Color(0.23, 0.21, 0.25))
+	img.fill_rect(Rect2i(wx + half, 0, 1, third), Color(0.23, 0.21, 0.25))
 	# Colonna: blocco con riflesso.
 	var px: int = size * 3
 	img.fill_rect(Rect2i(px, 0, size, size), Color(0.36, 0.34, 0.4))

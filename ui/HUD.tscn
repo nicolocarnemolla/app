@@ -82,3 +82,17 @@ text = "Ondata 1"
 label_settings = SubResource("BannerSettings")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="FpsLabel" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 44.0
+offset_right = -8.0
+offset_bottom = 60.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 10
+text = "60 fps"
+horizontal_alignment = 2

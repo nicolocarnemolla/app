@@ -85,5 +85,6 @@ func _show_end_screen() -> void:
 
 
 static func _format_time(seconds: float) -> String:
-	var total: int = int(seconds)
-	return "%d:%02d" % [total / 60, total % 60]
+	var minutes: int = floori(seconds / 60.0)
+	var secs: int = int(seconds) % 60
+	return "%d:%02d" % [minutes, secs]
