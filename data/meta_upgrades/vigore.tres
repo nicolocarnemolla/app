@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MetaUpgradeData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/meta_upgrade_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/stat_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="Mod0"]
+script = ExtResource("2_mod")
+stat = &"max_health"
+multiply = 1.0
+add = 1.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"vigore"
+title = "Vigore"
+description = "+1 HP massimo per livello."
+color = Color(0.95, 0.35, 0.35, 1)
+costs = PackedInt32Array(20, 40, 70)
+modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0")])

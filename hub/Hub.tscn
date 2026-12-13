@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hub/hub.gd" id="1_hub"]
+[ext_resource type="PackedScene" path="res://entities/player/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://fx/shake_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://hub/hub_ui.gd" id="4_ui"]
+[ext_resource type="PackedScene" path="res://ui/TouchControls.tscn" id="5_touch"]
+[ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="6_pause"]
+[ext_resource type="Script" path="res://ui/fade.gd" id="7_fade"]
+
+[node name="Hub" type="Node2D"]
+script = ExtResource("1_hub")
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+
+[node name="Decor" type="TileMapLayer" parent="."]
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Entities" instance=ExtResource("2_player")]
+
+[node name="Camera" type="Camera2D" parent="."]
+ignore_rotation = false
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0
+script = ExtResource("3_camera")
+
+[node name="TouchControls" parent="." instance=ExtResource("5_touch")]
+
+[node name="HubUi" type="CanvasLayer" parent="."]
+script = ExtResource("4_ui")
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="Fade" type="CanvasLayer" parent="."]
+script = ExtResource("7_fade")

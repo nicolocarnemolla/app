@@ -1,5 +1,7 @@
 class_name PlayerStats
 extends Resource
+
+enum PrimaryMode { SLASH, SHOT }
 ## Parametri di gameplay di Samuele. Tutti i valori sono qui: nessun numero cablato in player.gd.
 
 @export_group("Salute")
@@ -20,7 +22,11 @@ extends Resource
 ## Tempo per fermarsi (s).
 @export var deceleration_time: float = 0.05
 
-@export_group("Attacco (slash)")
+@export_group("Attacco base")
+## SLASH: fendente con combo e hitbox ad arco. SHOT: proiettile (freccia, dardo arcano...).
+@export var primary_mode: PrimaryMode = PrimaryMode.SLASH
+## Animazione LPC dell'attacco base (slash, thrust, shoot, spellcast).
+@export var primary_animation: StringName = &"slash"
 @export var attack_damage: int = 1
 @export var attack_duration: float = 0.35
 ## Finestra in cui l'hitbox è attiva, in secondi dall'inizio dell'attacco.
@@ -42,6 +48,15 @@ extends Resource
 @export var attack_knockback: float = 150.0
 @export var combo_finisher_knockback: float = 230.0
 
+@export_group("Attacco base a distanza (SHOT)")
+## Il colpo parte a `attack_active_start`; dura `attack_duration`; danno `attack_damage`, knockback `attack_knockback`.
+@export var shot_speed: float = 260.0
+@export var shot_lifetime: float = 1.0
+@export var shot_pierce: int = 0
+@export var shot_count: int = 1
+@export var shot_spread_degrees: float = 10.0
+@export var shot_look: BoltLook
+
 @export_group("Schivata")
 @export var dodge_duration: float = 0.25
 @export var dodge_speed: float = 280.0
@@ -49,7 +64,11 @@ extends Resource
 ## Intervallo tra le "immagini fantasma" della schivata (s).
 @export var dodge_ghost_interval: float = 0.04
 
-@export_group("Magia")
+@export_group("Abilità speciale")
+## Animazione LPC dell'abilità speciale.
+@export var cast_animation: StringName = &"spellcast"
+## Aspetto dei proiettili dell'abilità (null = dardo magico).
+@export var bolt_look: BoltLook
 @export var cast_damage: int = 2
 @export var cast_cooldown: float = 1.5
 @export var cast_duration: float = 0.4

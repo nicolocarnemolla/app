@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3]
+
+[ext_resource type="Script" path="res://core/resources/player_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/player/arrow_look.tres" id="2_shot"]
+[ext_resource type="Resource" path="res://data/player/volley_arrow_look.tres" id="3_bolt"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 6
+move_speed = 118.0
+dodge_cooldown = 0.5
+primary_mode = 1
+primary_animation = &"shoot"
+attack_damage = 1
+attack_duration = 0.45
+attack_active_start = 0.3
+combo_hits = 1
+attack_knockback = 110.0
+shot_speed = 330.0
+shot_lifetime = 0.9
+shot_look = ExtResource("2_shot")
+cast_animation = &"shoot"
+bolt_look = ExtResource("3_bolt")
+cast_damage = 2
+cast_cooldown = 2.0
+cast_duration = 0.45
+cast_release_time = 0.3
+bolt_speed = 320.0
+bolt_lifetime = 0.9
+bolt_knockback = 140.0
+bolt_count = 5
+bolt_spread_degrees = 12.0

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MetaCatalog" format=3]
+
+[ext_resource type="Script" path="res://core/resources/meta_catalog.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/class_data.gd" id="2_c"]
+[ext_resource type="Script" path="res://core/resources/meta_upgrade_data.gd" id="3_m"]
+[ext_resource type="Resource" path="res://data/classes/guerriero.tres" id="c_guerriero"]
+[ext_resource type="Resource" path="res://data/classes/mago.tres" id="c_mago"]
+[ext_resource type="Resource" path="res://data/classes/ranger.tres" id="c_ranger"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/vigore.tres" id="m_vigore"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/forza.tres" id="m_forza"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/arcano.tres" id="m_arcano"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/agilita.tres" id="m_agilita"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/concentrazione.tres" id="m_concentrazione"]
+[ext_resource type="Resource" path="res://data/meta_upgrades/passo_leggero.tres" id="m_passo_leggero"]
+
+[resource]
+script = ExtResource("1_script")
+classes = Array[ExtResource("2_c")]([ExtResource("c_guerriero"), ExtResource("c_mago"), ExtResource("c_ranger")])
+upgrades = Array[ExtResource("3_m")]([ExtResource("m_vigore"), ExtResource("m_forza"), ExtResource("m_arcano"), ExtResource("m_agilita"), ExtResource("m_concentrazione"), ExtResource("m_passo_leggero")])
+default_class = &"guerriero"

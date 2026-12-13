@@ -10,6 +10,8 @@ extends Hitbox
 
 ## Nemici che può ancora attraversare.
 var pierce: int = 0
+## Aspetto (null = dardo magico predefinito).
+var look: BoltLook = null
 
 var _dir: Vector2 = Vector2.RIGHT
 var _speed: float = 0.0
@@ -33,7 +35,10 @@ func launch(origin: Vector2, dir: Vector2, speed: float, dmg: int, knockback: fl
 	source = from
 	rotation = _dir.angle()
 	active = true
-	trail.restart()
+	if look == null or look.trail:
+		trail.restart()
+	else:
+		trail.emitting = false
 	queue_redraw()
 
 
@@ -48,8 +53,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius * 2.0, glow_color)
-	draw_circle(Vector2.ZERO, radius, core_color)
+	if look == null:
+		draw_circle(Vector2.ZERO, radius * 2.0, glow_color)
+		draw_circle(Vector2.ZERO, radius, core_color)
+		return
+	var r: float = look.radius
+	if look.style == BoltLook.Style.ARROW:
+		# Freccia orientata verso destra (il nodo è ruotato nella direzione di volo).
+		draw_line(Vector2(-r * 1.6, 0), Vector2(r, 0), look.core_color, 1.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(r + 3.0, 0), Vector2(r - 1.0, -2.0), Vector2(r - 1.0, 2.0)]), look.glow_color)
+		draw_line(Vector2(-r * 1.6, 0), Vector2(-r * 1.6 - 2.0, -2.0), look.glow_color, 1.0)
+		draw_line(Vector2(-r * 1.6, 0), Vector2(-r * 1.6 - 2.0, 2.0), look.glow_color, 1.0)
+	else:
+		draw_circle(Vector2.ZERO, r * 2.0, look.glow_color)
+		draw_circle(Vector2.ZERO, r, look.core_color)
 
 
 func on_pool_release() -> void:

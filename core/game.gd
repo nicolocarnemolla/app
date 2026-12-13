@@ -65,10 +65,21 @@ func change_room() -> void:
 	get_tree().change_scene_to_file(Run.ROOM_SCENE)
 
 
-## Abbandona la run corrente e ne inizia una nuova.
+## Inizia una nuova run con la classe scelta al Rifugio.
 func start_new_run() -> void:
 	Run.start_new_run()
 	change_room()
+
+
+## Torna al Rifugio. Una run non finita resta salvata su disco e si potrà riprendere.
+func go_to_hub() -> void:
+	if Run.active and not Run.finished:
+		SaveManager.save_run()
+	Run.active = false
+	_end_hit_stop()
+	get_tree().paused = false
+	Pools.release_all()
+	get_tree().change_scene_to_file(Run.HUB_SCENE)
 
 
 func _end_hit_stop() -> void:

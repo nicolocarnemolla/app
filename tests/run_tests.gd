@@ -1,12 +1,16 @@
 extends Node
-## Test automatici di M1 + M2 (senza grafica):
+## Test automatici di M1 + M2 + M3 (senza grafica):
 ##   godot --headless --path . res://tests/TestRunner.tscn
 ## Esce con codice 0 se tutti i test passano, 1 altrimenti.
 
 const ROOM_SCENE: String = "res://rooms/Room.tscn"
 const SKELETON: PackedScene = preload("res://entities/enemies/Skeleton.tscn")
 const ARCHER: PackedScene = preload("res://entities/enemies/SkeletonArcher.tscn")
+const HUB_SCENE: String = "res://hub/Hub.tscn"
 const TEST_SEED: int = 12345
+## Salvataggi dei test, separati da quelli veri.
+const TEST_META_PATH: String = "user://test_meta.json"
+const TEST_RUN_PATH: String = "user://test_run.json"
 
 var _failures: int = 0
 var _checks: int = 0
@@ -22,6 +26,9 @@ func _ready() -> void:
 
 func _start(placeholder: Node) -> void:
 	get_tree().current_scene = placeholder
+	SaveManager.meta_path = TEST_META_PATH
+	SaveManager.run_path = TEST_RUN_PATH
+	SaveManager.reset_all()
 	_run_all.call_deferred()
 
 
@@ -119,6 +126,14 @@ func _run_all() -> void:
 	await _test_ranged_and_data_enemies()
 	await _test_boss()
 	await _test_death_and_new_run()
+	print("== Test M3 ==")
+	_test_save_files()
+	_test_meta_shop()
+	await _test_currency()
+	await _test_classes()
+	await _test_resume()
+	await _test_hub()
+	SaveManager.reset_all()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
 	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
 	get_tree().paused = false
@@ -484,7 +499,7 @@ func _test_upgrades() -> void:
 	_check(by_id.size() >= 8, "almeno 8 Benedizioni nel pool (%d)" % by_id.size())
 	Run.apply_upgrade(by_id[&"lama_affilata"])
 	_check(Run.player_stats.attack_damage == base_damage + 1, "Lama affilata: +1 danno")
-	_check(Run.BASE_STATS.attack_damage == base_damage, "le statistiche base non vengono modificate")
+	_check(Run.class_data.stats.attack_damage == base_damage, "le statistiche base non vengono modificate")
 	var hp_before: int = Run.state.max_health
 	Run.apply_upgrade(by_id[&"guardia"])
 	_check(Run.state.max_health == hp_before + 2 and Run.state.health == hp_before + 2, "Guardia: +2 HP massimi")
@@ -673,3 +688,283 @@ func _test_death_and_new_run() -> void:
 	_check(Run.active and not Run.finished and Run.state.run_seed != old_seed, "nuova run con un seed diverso")
 	_check(Run.state.current_node == 0 and Run.state.upgrade_ids.is_empty(), "si riparte dalla prima stanza senza Benedizioni")
 	_check(new_room.player.health.current == 6 and not get_tree().paused, "HP pieni, gioco non in pausa")
+
+
+# --- M3 -------------------------------------------------------------------------
+
+func _class(id: StringName) -> ClassData:
+	return Meta.catalog.class_by_id(id)
+
+
+## Sceglie una classe (sbloccandola gratis) per le run successive.
+func _use_class(id: StringName) -> void:
+	if not SaveManager.meta.unlocks.has(String(id)):
+		SaveManager.meta.unlocks.append(String(id))
+	SaveManager.meta.selected_class = String(id)
+
+
+func _test_save_files() -> void:
+	print("[Salvataggi su disco]")
+	SaveManager.reset_all()
+	var meta: MetaState = SaveManager.meta
+	meta.currency = 123
+	meta.unlocks.append("mago")
+	meta.selected_class = "mago"
+	meta.meta_levels["vigore"] = 2
+	meta.total_runs = 4
+	SaveManager.save_meta()
+	_check(FileAccess.file_exists(TEST_META_PATH), "MetaState scritto su disco")
+	SaveManager.meta = MetaState.new()
+	SaveManager.load_meta()
+	var loaded: MetaState = SaveManager.meta
+	_check(loaded.currency == 123 and loaded.unlocks == ["mago"] and loaded.selected_class == "mago" and loaded.level_of(&"vigore") == 2 and loaded.total_runs == 4, "MetaState ricaricato identico")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_META_PATH))
+	var as_dict: Dictionary = parsed
+	var version: float = as_dict.get("save_version", 0)
+	_check(roundi(version) == SaveManager.SAVE_VERSION, "salvataggio versionato (save_version)")
+
+	var state: RunState = RunState.new()
+	state.run_seed = 9007199254740993 # oltre la precisione dei float JSON
+	state.rng_state = -1234567890123456789
+	state.class_id = "ranger"
+	state.health = 3
+	state.max_health = 8
+	state.current_node = 4
+	state.path = [0, 2, 4]
+	state.upgrade_ids = ["guardia", "passo_vento"]
+	state.currency = 17
+	state.room_cleared = true
+	SaveManager.run = state
+	SaveManager.save_run()
+	var reloaded: RunState = SaveManager.load_run()
+	state.rng_state = RNG.get_state() # save_run registra lo stato attuale dell'RNG
+	_check(reloaded != null and reloaded.run_seed == 9007199254740993 and reloaded.rng_state == state.rng_state, "seed e stato RNG a 64 bit conservati")
+	_check(reloaded != null and reloaded.class_id == "ranger" and reloaded.path == [0, 2, 4] and reloaded.upgrade_ids == ["guardia", "passo_vento"] and reloaded.currency == 17 and reloaded.room_cleared, "RunState ricaricato identico")
+
+	# File rovinati: il gioco non si blocca, il file finisce in .bak.
+	var f: FileAccess = FileAccess.open(TEST_RUN_PATH, FileAccess.WRITE)
+	f.store_string("{ questo non è json")
+	f.close()
+	_check(SaveManager.load_run() == null and not FileAccess.file_exists(TEST_RUN_PATH) and FileAccess.file_exists(TEST_RUN_PATH + ".bak"), "run corrotta ignorata e messa da parte (.bak)")
+	f = FileAccess.open(TEST_META_PATH, FileAccess.WRITE)
+	f.store_string("[1, 2")
+	f.close()
+	SaveManager.load_meta()
+	_check(SaveManager.meta.currency == 0 and FileAccess.file_exists(TEST_META_PATH + ".bak"), "MetaState corrotto: si riparte da zero")
+	SaveManager.reset_all()
+
+
+func _test_meta_shop() -> void:
+	print("[Braci, negozio e sblocchi]")
+	SaveManager.reset_all()
+	_check(Meta.selected_class().id == &"guerriero", "al primo avvio la classe è il Guerriero")
+	_check(Meta.catalog.classes.size() == 3 and Meta.catalog.upgrades.size() >= 6, "3 classi e %d potenziamenti permanenti" % Meta.catalog.upgrades.size())
+	var vigore: MetaUpgradeData = Meta.catalog.upgrade_by_id(&"vigore")
+	_check(not Meta.buy(vigore), "senza Braci non si compra")
+	SaveManager.meta.currency = 100
+	_check(Meta.buy(vigore) and Meta.currency() == 80 and Meta.level_of(vigore) == 1, "Vigore livello 1 per 20 Braci")
+	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_META_PATH))
+	var disk: Dictionary = on_disk
+	var disk_currency: float = disk.get("currency", -1)
+	_check(roundi(disk_currency) == 80, "acquisto salvato subito su disco")
+	Run.start_new_run(TEST_SEED)
+	_check(Run.player_stats.max_health == _class(&"guerriero").stats.max_health + 1 and Run.state.max_health == Run.player_stats.max_health, "il potenziamento permanente vale nella run (+1 HP)")
+	var mago: ClassData = _class(&"mago")
+	_check(not Meta.select_class(mago), "una classe bloccata non si può scegliere")
+	SaveManager.meta.currency = mago.unlock_cost - 1
+	_check(not Meta.unlock_class(mago), "sblocco negato con Braci insufficienti")
+	SaveManager.meta.currency = 200
+	_check(Meta.unlock_class(mago) and Meta.selected_class() == mago and Meta.currency() == 200 - mago.unlock_cost, "Mago sbloccato e scelto")
+	_check(Meta.select_class(_class(&"guerriero")) and Meta.selected_class().id == &"guerriero", "si torna al Guerriero")
+	var max_level: int = vigore.max_level()
+	SaveManager.meta.currency = 9999
+	while Meta.buy(vigore):
+		pass
+	_check(Meta.level_of(vigore) == max_level and Meta.next_cost(vigore) == -1, "il potenziamento si ferma al livello massimo (%d)" % max_level)
+	SaveManager.reset_all()
+
+
+func _test_currency() -> void:
+	print("[Braci nella run]")
+	SaveManager.reset_all()
+	var room: Room = await _load_room()
+	room.player.hurtbox.enabled = false
+	var enemy: EnemyBase = await _spawn_skeleton(room, room.player.global_position + Vector2(80, 0))
+	enemy.died.connect(func(e: EnemyBase) -> void: Run.record_kill(e))
+	enemy.health.take_damage(99)
+	await _frames(2)
+	_check(Run.state.currency == enemy.data.currency_reward and room.hud.currency.amount == Run.state.currency, "un nemico lascia %d Braci, mostrate nell'HUD" % enemy.data.currency_reward)
+	var before: int = Run.state.currency
+	Run.mark_room_cleared()
+	_check(Run.state.currency == before + Run.config.currency_per_room, "bonus per la stanza superata")
+	var earned: int = Run.state.currency
+	room.player.hurtbox.enabled = true
+	room.player.health.take_damage(99)
+	await get_tree().create_timer(Game.feel.end_screen_delay + 0.6, true, false, true).timeout
+	_check(Meta.currency() == earned and SaveManager.meta.total_runs == 1, "a fine run le Braci vengono depositate (%d)" % earned)
+	_check(room.end_screen.summary.text.contains("Braci guadagnate: %d" % earned), "il riepilogo mostra le Braci guadagnate")
+	_check(not FileAccess.file_exists(TEST_RUN_PATH), "a fine run il salvataggio della run viene cancellato")
+	get_tree().paused = false
+
+
+## Proiettili di Samuele attivi in pool.
+func _player_bolts() -> Array[MagicBolt]:
+	var result: Array[MagicBolt] = []
+	for child: Node in Pools.get_children():
+		var bolt: MagicBolt = child as MagicBolt
+		if bolt != null and bolt.active:
+			result.append(bolt)
+	return result
+
+
+func _test_classes() -> void:
+	print("[Classi]")
+	SaveManager.reset_all()
+	# Guerriero: fendente come in M1.
+	var room: Room = await _load_room()
+	_check(room.player.sprite.visual == _class(&"guerriero").visual and not room.player.is_ranged(), "Guerriero: sprite con spada e attacco a fendente")
+
+	for id: StringName in [&"mago", &"ranger"]:
+		_use_class(id)
+		var class_data: ClassData = _class(id)
+		room = await _load_room()
+		var player: Player = room.player
+		_check(Run.class_data == class_data and Run.state.class_id == String(id) and player.sprite.visual == class_data.visual, "%s: classe e sprite applicati alla run" % class_data.display_name)
+		player.facing = Vector2.RIGHT
+		var enemy: EnemyBase = await _spawn_skeleton(room, player.global_position + Vector2(110, 0))
+		var hp: int = enemy.health.current
+		await _tap(&"attack")
+		_check(player.state == Player.State.ATTACK and String(player.sprite.animation).begins_with(String(class_data.stats.primary_animation)), "%s: animazione dell'attacco base (%s)" % [class_data.display_name, player.sprite.animation])
+		var shot_seen: bool = false
+		for i: int in 40:
+			await get_tree().physics_frame
+			for bolt: MagicBolt in _player_bolts():
+				if bolt.look == class_data.stats.shot_look:
+					shot_seen = true
+			if enemy.health.current < hp:
+				break
+		_check(shot_seen, "%s: l'attacco base è un proiettile" % class_data.display_name)
+		_check(enemy.health.current == hp - class_data.stats.attack_damage, "%s: il colpo a distanza ferisce lo scheletro a 110 px" % class_data.display_name)
+		await _seconds(0.6)
+		var before: int = _player_bolts().size()
+		await _tap(&"cast")
+		await _seconds(class_data.stats.cast_release_time + 0.03)
+		_check(_player_bolts().size() - before >= class_data.stats.bolt_count, "%s: l'abilità speciale lancia %d colpi" % [class_data.display_name, class_data.stats.bolt_count])
+		# Le Benedizioni proposte rispettano la classe.
+		var wrong: bool = false
+		for seed_value: int in 40:
+			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+			rng.seed = seed_value
+			for u: UpgradeData in Run.upgrade_offer(rng, 3):
+				wrong = wrong or not u.allowed_for(id)
+		_check(not wrong, "%s: nessuna Benedizione da Guerriero nelle offerte" % class_data.display_name)
+	SaveManager.reset_all()
+
+
+func _test_resume() -> void:
+	print("[Ripresa della run]")
+	SaveManager.reset_all()
+	_use_class(&"ranger")
+	var room: Room = await _load_run_room(TEST_SEED, -1)
+	room.waves.stop()
+	var path_node: int = Run.state.current_node
+	_check(FileAccess.file_exists(TEST_RUN_PATH), "RunState salvato all'ingresso della stanza")
+	var guardia: UpgradeData = null
+	for u: UpgradeData in Run.config.upgrade_pool:
+		if u.id == &"guardia":
+			guardia = u
+	Run.apply_upgrade(guardia)
+	room.player.apply_stats(Run.player_stats)
+	Run.add_currency(11)
+	Run.set_health(3)
+	Run.mark_reward_taken()
+	var expected_max: int = Run.state.max_health
+	var expected_stats: int = Run.player_stats.max_health
+	# Simula la chiusura dell'app: si torna al Rifugio, poi si riprende dal disco.
+	SaveManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	Run.active = false
+	var saved: RunState = SaveManager.load_run()
+	_check(saved != null and saved.class_id == "ranger" and saved.room_cleared and saved.currency == 11, "run in sospeso su disco")
+	_check(Run.resume(saved), "run ripresa")
+	_check(Run.class_data.id == &"ranger" and Run.state.current_node == path_node and Run.state.health == 3 and Run.state.max_health == expected_max, "stessa classe, stanza e HP")
+	_check(Run.upgrades.size() == 1 and Run.player_stats.max_health == expected_stats and Run.state.currency == 11, "Benedizioni e Braci ripristinate")
+	var previous: Node = get_tree().current_scene
+	Game.change_room()
+	var resumed: Room = await _wait_new_room(previous)
+	var all_open: bool = not resumed.doors.is_empty()
+	for door: Door in resumed.doors:
+		all_open = all_open and door.is_open
+	var enemies: int = 0
+	for child: Node in resumed.entities.get_children():
+		if child is EnemyBase:
+			enemies += 1
+	_check(resumed.cleared and all_open and enemies == 0 and resumed.reward_pickup == null, "stanza già superata: porte aperte, niente nemici né nuova ricompensa")
+	_check(resumed.player.health.current == 3 and resumed.player.sprite.visual == _class(&"ranger").visual, "Samuele riprende con i suoi HP e il suo equipaggiamento")
+
+	# Run salvata in una stanza non ancora superata: ricomincia la stanza.
+	Run.state.room_cleared = false
+	SaveManager.save_run()
+	Run.active = false
+	_check(Run.resume(SaveManager.load_run()), "ripresa di una stanza non superata")
+	previous = get_tree().current_scene
+	Game.change_room()
+	resumed = await _wait_new_room(previous)
+	_check(not resumed.cleared and resumed.waves.phase != WaveManager.Phase.DONE, "la stanza non superata si rigioca")
+	resumed.waves.stop()
+	SaveManager.reset_all()
+
+
+func _wait_hub(previous: Node) -> Hub:
+	while get_tree().current_scene == previous or not (get_tree().current_scene is Hub):
+		await get_tree().process_frame
+	await _frames(2)
+	return get_tree().current_scene as Hub
+
+
+func _test_hub() -> void:
+	print("[Rifugio]")
+	SaveManager.reset_all()
+	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	_check(main_scene == HUB_SCENE, "il gioco si apre nel Rifugio")
+	SaveManager.meta.currency = 150
+	SaveManager.save_meta()
+	var previous: Node = get_tree().current_scene
+	Game.go_to_hub()
+	var hub: Hub = await _wait_hub(previous)
+	_check(hub.stations.size() == 2 and hub.portal != null and hub.portal.is_open, "Altare, Rastrelliera e Varco presenti")
+	_check(hub.ui.currency.amount == 150 and hub.ui.class_label.text.contains("Guerriero"), "in alto Braci e classe scelta")
+	var altar: HubStation = hub.stations[0]
+	hub.player.global_position = altar.global_position + Vector2(0, 10)
+	await _frames(4)
+	_check(hub.ui.current_panel == HubUi.PANEL_SHOP and get_tree().paused, "avvicinandosi all'Altare si apre il negozio (gioco in pausa)")
+	hub.ui.press("buy_vigore")
+	_check(Meta.level_of(Meta.catalog.upgrade_by_id(&"vigore")) == 1 and hub.ui.currency.amount == 130, "acquisto dal negozio")
+	_check(hub.player.stats.max_health == _class(&"guerriero").stats.max_health + 1, "il potenziamento vale subito anche nel Rifugio")
+	hub.ui.press("close")
+	_check(not hub.ui.is_open() and not get_tree().paused, "pannello chiuso, si torna a camminare")
+	hub.player.global_position = hub.layout.cell_center(hub.layout.player_spawn)
+	await _frames(3)
+	var rack: HubStation = hub.stations[1]
+	hub.player.global_position = rack.global_position + Vector2(0, 10)
+	await _frames(4)
+	_check(hub.ui.current_panel == HubUi.PANEL_CLASSES and hub.ui.buttons.size() == 4, "la Rastrelliera mostra le 3 classi")
+	hub.ui.press("class_mago")
+	_check(Meta.selected_class().id == &"mago" and Meta.currency() == 130 - _class(&"mago").unlock_cost, "Mago sbloccato con le Braci")
+	_check(hub.player.sprite.visual == _class(&"mago").visual and hub.player.stats.primary_mode == PlayerStats.PrimaryMode.SHOT, "Samuele cambia aspetto e armi")
+	hub.ui.press("close")
+	hub.open_panel(HubUi.PANEL_PORTAL)
+	_check(hub.ui.buttons.has("start") and not hub.ui.buttons.has("resume"), "il Varco propone una nuova run")
+	hub.ui.press("start")
+	var room: Room = await _wait_new_room(hub)
+	_check(Run.active and Run.class_data.id == &"mago" and room.player.stats.max_health == _class(&"mago").stats.max_health + 1, "la run parte con la classe scelta e i potenziamenti")
+	room.waves.stop()
+	# Torna al Rifugio dal menu di pausa: la run resta in sospeso e si può riprendere.
+	room.pause_menu.restart_button.pressed.emit()
+	hub = await _wait_hub(room)
+	_check(SaveManager.has_saved_run(), "tornando al Rifugio la run resta salvata")
+	hub.open_panel(HubUi.PANEL_PORTAL)
+	_check(hub.ui.buttons.has("resume") and hub.ui.buttons.has("abandon"), "il Varco propone di riprendere o abbandonare")
+	hub.ui.press("abandon")
+	_check(not SaveManager.has_saved_run() and SaveManager.meta.total_runs == 1 and hub.ui.buttons.has("start"), "run abbandonata")
+	hub.ui.press("close")
+	await _frames(2)

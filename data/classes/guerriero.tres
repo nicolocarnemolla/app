@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/class_data.gd" id="1_class"]
+[ext_resource type="Resource" path="res://data/player/samuele_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://data/player/samuele_visual.tres" id="3_visual"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"guerriero"
+display_name = "Guerriero"
+description = "Spada lunga e mantello: resiste e colpisce da vicino."
+primary_label = "Fendente con combo"
+secondary_label = "Dardo magico"
+stats = ExtResource("2_stats")
+visual = ExtResource("3_visual")
+unlock_cost = 0
+color = Color(0.95, 0.45, 0.35, 1)

@@ -29,3 +29,4 @@ description = "Fendenti più ampi e respinte più forti."
 color = Color(1, 0.6, 0.3, 1)
 modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1"), SubResource("Mod2")])
 max_stacks = 2
+classes = Array[StringName]([&"guerriero"])

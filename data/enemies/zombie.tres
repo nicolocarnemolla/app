@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_script")
+currency_reward = 2
 display_name = "Zombie"
 visual = ExtResource("2_ext")
 max_health = 7

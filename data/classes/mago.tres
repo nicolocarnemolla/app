@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/class_data.gd" id="1_class"]
+[ext_resource type="Resource" path="res://data/player/mage_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://data/player/mage_visual.tres" id="3_visual"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"mago"
+display_name = "Mago"
+description = "Fragile, ma colpisce da lontano con il bastone nodoso."
+primary_label = "Dardo arcano"
+secondary_label = "Esplosione arcana: 3 dardi che trapassano"
+stats = ExtResource("2_stats")
+visual = ExtResource("3_visual")
+unlock_cost = 60
+color = Color(0.6, 0.5, 1, 1)

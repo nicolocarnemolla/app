@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BoltLook" format=3]
+
+[ext_resource type="Script" path="res://core/resources/bolt_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+style = 1
+radius = 5.0
+core_color = Color(0.72, 0.55, 0.35, 1)
+glow_color = Color(0.85, 0.88, 0.95, 1)
+trail = false

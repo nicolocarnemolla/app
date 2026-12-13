@@ -260,7 +260,7 @@ func _spawn_minions() -> void:
 	for p: Vector2 in _summon_points:
 		var minion: EnemyBase = data.summon_scene.instantiate() as EnemyBase
 		minion.position = p
-		minion.died.connect(func(_e: EnemyBase) -> void: Run.record_kill())
+		minion.died.connect(func(e: EnemyBase) -> void: Run.record_kill(e))
 		room.entities.add_child(minion)
 		minions.append(minion)
 	_summon_points.clear()

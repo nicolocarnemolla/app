@@ -42,6 +42,7 @@ var _invulnerable_left: float = 0.0
 var _dodge_dir: Vector2 = Vector2.DOWN
 var _ghost_left: float = 0.0
 var _cast_released: bool = false
+var _shot_released: bool = false
 var _base_collision_mask: int = 0
 
 
@@ -229,7 +230,7 @@ func _enter_state(new_state: State) -> void:
 			_face_input()
 			_cast_released = false
 			_cast_cooldown_left = stats.cast_cooldown
-			sprite.play_dir(&"spellcast", facing_name(), stats.cast_duration, true)
+			sprite.play_dir(stats.cast_animation, facing_name(), stats.cast_duration, true)
 		State.HURT:
 			sprite.play_dir(&"idle", facing_name())
 		State.DEAD:
@@ -266,21 +267,33 @@ func _face_input() -> void:
 		facing = snap_to_four(move_input)
 
 
+func is_ranged() -> bool:
+	return stats.primary_mode == PlayerStats.PrimaryMode.SHOT
+
+
 func _start_attack(combo_index: int) -> void:
 	_combo_index = combo_index
 	_combo_queued = false
 	_face_input()
 	_enter_state(State.ATTACK)
+	if is_ranged():
+		_shot_released = false
+		slash_hitbox.active = false
+		sprite.play_dir(stats.primary_animation, facing_name(), stats.attack_duration, true)
+		return
 	var finisher: bool = combo_index >= stats.combo_hits - 1 and stats.combo_hits > 1
 	slash_hitbox.damage = stats.combo_finisher_damage if finisher else stats.attack_damage
 	slash_hitbox.knockback_force = stats.combo_finisher_knockback if finisher else stats.attack_knockback
 	slash_hitbox.rotation = facing.angle()
 	slash_hitbox.active = false
-	sprite.play_dir(&"slash", facing_name(), stats.attack_duration, true)
+	sprite.play_dir(stats.primary_animation, facing_name(), stats.attack_duration, true)
 	Audio.play(Audio.SWING)
 
 
 func _update_attack(delta: float) -> void:
+	if is_ranged():
+		_update_shot(delta)
+		return
 	var t: float = _state_time
 	var in_active_window: bool = t >= stats.attack_active_start and t < stats.attack_active_end
 	slash_hitbox.active = in_active_window
@@ -300,6 +313,22 @@ func _update_attack(delta: float) -> void:
 			_start_attack(_combo_index + 1)
 		else:
 			_finish_action()
+
+
+## Attacco base a distanza: si ferma, scocca a `attack_active_start`, la schivata annulla la parte finale.
+func _update_shot(delta: float) -> void:
+	var rate: float = stats.move_speed / maxf(stats.deceleration_time, 0.001)
+	_move_velocity = _move_velocity.move_toward(Vector2.ZERO, rate * delta)
+	if not _shot_released and _state_time >= stats.attack_active_start:
+		_shot_released = true
+		_fire(stats.shot_count, stats.shot_spread_degrees, stats.shot_speed, stats.attack_damage, stats.attack_knockback, stats.shot_lifetime, stats.shot_pierce, stats.shot_look)
+		Audio.play(Audio.SWING)
+	if _shot_released and _buffered_action == &"dodge" and _dodge_cooldown_left <= 0.0:
+		_clear_buffer()
+		_start_dodge()
+		return
+	if _state_time >= stats.attack_duration:
+		_finish_action()
 
 
 func _start_dodge() -> void:
@@ -337,16 +366,22 @@ func _update_cast(delta: float) -> void:
 
 
 func _launch_bolt() -> void:
-	var origin: Vector2 = global_position + Vector2(0.0, -stats.attack_origin_height) + facing * 10.0
-	var count: int = maxi(1, stats.bolt_count)
-	var spread: float = deg_to_rad(stats.bolt_spread_degrees)
-	for i: int in count:
-		var angle: float = (float(i) - float(count - 1) * 0.5) * spread
-		var bolt: MagicBolt = Pools.acquire(BOLT_SCENE) as MagicBolt
-		bolt.pierce = stats.bolt_pierce
-		bolt.launch(origin, facing.rotated(angle), stats.bolt_speed, stats.cast_damage, stats.bolt_knockback, stats.bolt_lifetime, self)
+	_fire(stats.bolt_count, stats.bolt_spread_degrees, stats.bolt_speed, stats.cast_damage, stats.bolt_knockback, stats.bolt_lifetime, stats.bolt_pierce, stats.bolt_look)
 	Audio.play(Audio.CAST)
 	Game.shake(Game.feel.shake_on_cast)
+
+
+## Proiettili a ventaglio nella direzione in cui guarda Samuele (in pool).
+func _fire(count: int, spread_degrees: float, speed: float, dmg: int, kb: float, lifetime: float, pierce: int, look: BoltLook) -> void:
+	var origin: Vector2 = global_position + Vector2(0.0, -stats.attack_origin_height) + facing * 10.0
+	var n: int = maxi(1, count)
+	var spread: float = deg_to_rad(spread_degrees)
+	for i: int in n:
+		var angle: float = (float(i) - float(n - 1) * 0.5) * spread
+		var bolt: MagicBolt = Pools.acquire(BOLT_SCENE) as MagicBolt
+		bolt.pierce = pierce
+		bolt.look = look
+		bolt.launch(origin, facing.rotated(angle), speed, dmg, kb, lifetime, self)
 
 
 func _update_hurt(delta: float) -> void:

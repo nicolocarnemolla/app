@@ -4,6 +4,9 @@ extends Resource
 
 @export var display_name: String = "Nemico"
 
+## Braci lasciate quando viene sconfitto.
+@export var currency_reward: int = 1
+
 @export_group("Aspetto")
 @export var visual: CharacterVisual
 

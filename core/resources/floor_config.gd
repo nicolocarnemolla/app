@@ -24,6 +24,11 @@ extends Resource
 @export var heal_amount: int = 2
 @export var max_hp_amount: int = 2
 @export var upgrade_choices: int = 3
+@export_group("Braci")
+## Braci per ogni stanza superata e per la sconfitta del boss (quelle dei nemici sono in EnemyData).
+@export var currency_per_room: int = 3
+@export var currency_boss: int = 25
+@export_group("Falò")
 ## Frazione degli HP massimi curata dal falò.
 @export var rest_heal_fraction: float = 1.0
 

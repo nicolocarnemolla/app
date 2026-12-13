@@ -46,3 +46,9 @@ custom_minimum_size = Vector2(200, 38)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Nuova run"
+
+[node name="Hub" type="Button" parent="Root/Center/Panel/VBox"]
+custom_minimum_size = Vector2(200, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Torna al Rifugio"

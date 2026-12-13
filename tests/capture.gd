@@ -11,6 +11,10 @@ func _ready() -> void:
 	if args.size() > 0:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	# Salvataggi separati da quelli veri.
+	SaveManager.meta_path = "user://capture_meta.json"
+	SaveManager.run_path = "user://capture_run.json"
+	SaveManager.reset_all()
 	var placeholder: Node = Node.new()
 	get_tree().root.add_child.call_deferred(placeholder)
 	_start.call_deferred(placeholder)
@@ -54,6 +58,89 @@ func _spawn(room: Room, path: String, offset: Vector2) -> EnemyBase:
 
 
 func _run() -> void:
+	var only_m3: bool = OS.get_cmdline_user_args().has("m3")
+	await _run_m3()
+	if not only_m3:
+		await _run_m2()
+	SaveManager.reset_all()
+	get_tree().quit()
+
+
+func _hub() -> Hub:
+	var previous: Node = get_tree().current_scene
+	Game.go_to_hub()
+	while get_tree().current_scene == previous or not (get_tree().current_scene is Hub):
+		await get_tree().process_frame
+	await _wait(0.8)
+	return get_tree().current_scene as Hub
+
+
+func _class_shots(id: StringName, prefix: String) -> void:
+	SaveManager.meta.unlocks.append(String(id))
+	SaveManager.meta.selected_class = String(id)
+	var room: Room = await _load(-1)
+	room.waves.stop()
+	for child: Node in room.entities.get_children():
+		if child is EnemyBase:
+			child.queue_free()
+	room.player.hurtbox.enabled = false
+	for i: int in 3:
+		_spawn(room, "res://entities/enemies/Skeleton.tscn", Vector2(150, -40 + i * 40))
+	await _wait(1.2)
+	room.player.facing = Vector2.RIGHT
+	Input.action_press(&"attack")
+	await _wait(0.05)
+	Input.action_release(&"attack")
+	await _wait(0.28)
+	await _shot(prefix + "_attack")
+	await _wait(0.5)
+	Input.action_press(&"cast")
+	await _wait(0.05)
+	Input.action_release(&"cast")
+	await _wait(0.36)
+	await _shot(prefix + "_special")
+
+
+func _run_m3() -> void:
+	SaveManager.meta.currency = 140
+	SaveManager.meta.meta_levels["vigore"] = 1
+	SaveManager.save_meta()
+	var hub: Hub = await _hub()
+	await _shot("m3_01_hub")
+	hub.player.global_position = hub.stations[0].global_position + Vector2(0, 10)
+	await _wait(0.5)
+	await _shot("m3_02_shop")
+	hub.ui.press("close")
+	hub.player.global_position = hub.layout.cell_center(hub.layout.player_spawn)
+	await _wait(0.3)
+	hub.player.global_position = hub.stations[1].global_position + Vector2(0, 10)
+	await _wait(0.5)
+	await _shot("m3_03_classes")
+	hub.ui.press("close")
+	hub.open_panel(HubUi.PANEL_PORTAL)
+	await _wait(0.4)
+	await _shot("m3_04_portal")
+	hub.ui.press("close")
+	await _class_shots(&"mago", "m3_05_mage")
+	await _class_shots(&"ranger", "m3_06_ranger")
+	# Run in sospeso: il Varco propone di riprenderla.
+	hub = await _hub()
+	hub.open_panel(HubUi.PANEL_PORTAL)
+	await _wait(0.4)
+	await _shot("m3_07_portal_resume")
+	hub.ui.press("close")
+	# Fine run con le Braci guadagnate.
+	SaveManager.clear_run()
+	var room: Room = await _load(-1)
+	room.waves.stop()
+	Run.add_currency(23)
+	room.player.health.take_damage(99)
+	await _wait(2.0)
+	await _shot("m3_08_run_over")
+	SaveManager.meta.selected_class = "guerriero"
+
+
+func _run_m2() -> void:
 	# 1. Prima stanza: combattimento, porte chiuse con le insegne.
 	var room: Room = await _load(-1)
 	await _wait(1.6)
@@ -125,4 +212,3 @@ func _run() -> void:
 	room.player.health.take_damage(99)
 	await _wait(2.0)
 	await _shot("m2_13_run_over")
-	get_tree().quit()

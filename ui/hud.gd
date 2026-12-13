@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var fps_label: Label = $Root/FpsLabel
 
 var boss_bar: BossBar
+var currency: CurrencyLabel
 
 var _banner_tween: Tween
 
@@ -22,6 +23,9 @@ func _ready() -> void:
 	fps_label.visible = show_fps
 	boss_bar = BossBar.new()
 	$Root.add_child(boss_bar)
+	currency = CurrencyLabel.new()
+	currency.position = Vector2(12, 34)
+	$Root.add_child(currency)
 
 
 func _process(_delta: float) -> void:
@@ -37,6 +41,11 @@ func bind_player(player: Player) -> void:
 ## Testo fisso in alto al centro (stanza corrente).
 func set_room_label(text: String) -> void:
 	wave_label.text = text
+
+
+## Braci raccolte nella run.
+func set_currency(amount: int) -> void:
+	currency.set_amount(amount)
 
 
 func show_wave(wave_number: int, total: int) -> void:

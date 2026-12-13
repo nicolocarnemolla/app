@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoomTemplate" format=3]
+
+[ext_resource type="Script" path="res://core/resources/room_template.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rifugio"
+kinds = Array[StringName]([&"hub"])
+layout = "############D############
+#.......................#
+#..O.................O..#
+#.......................#
+#....S.............S....#
+#.......................#
+#...........F...........#
+#.......................#
+#..O.................O..#
+#...........P...........#
+#.......................#
+#########################"

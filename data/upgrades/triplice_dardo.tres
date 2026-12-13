@@ -12,8 +12,8 @@ add = 2.0
 [resource]
 script = ExtResource("1_script")
 id = &"triplice_dardo"
-title = "Triplice dardo"
-description = "Lanci tre dardi a ventaglio."
+title = "Ventaglio"
+description = "L'abilità speciale lancia due colpi in più."
 color = Color(0.4, 0.55, 1, 1)
 modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0")])
 max_stacks = 1

@@ -38,6 +38,8 @@ func _enter_tree() -> void:
 		Run.start_new_run(debug_seed)
 	var p: Player = get_node(^"Entities/Player") as Player
 	p.stats = Run.player_stats
+	var sprite: LpcCharacterSprite = p.get_node(^"Sprite") as LpcCharacterSprite
+	sprite.visual = Run.class_data.visual
 
 
 func _ready() -> void:
@@ -72,12 +74,22 @@ func _ready() -> void:
 	hud.set_room_label("%s — stanza %d / %d" % [_kind_title(node.kind), node.depth + 1, Run.total_depth()])
 	Game.player_died.connect(_on_player_died)
 	end_screen.restart_requested.connect(Game.start_new_run)
-	pause_menu.restart_requested.connect(Game.start_new_run)
+	end_screen.hub_requested.connect(Game.go_to_hub)
+	pause_menu.restart_button.text = "Torna al Rifugio"
+	pause_menu.restart_requested.connect(Game.go_to_hub)
+	Run.currency_changed.connect(hud.set_currency)
+	hud.set_currency(Run.state.currency)
 	end_timer.timeout.connect(_show_end_screen)
 	upgrade_choice.chosen.connect(_on_upgrade_chosen)
 	fade.faded_out.connect(_on_faded_out)
 
 	_build_doors()
+	if Run.state.room_cleared:
+		# Run ripresa dopo aver già superato questa stanza: niente nuova ricompensa.
+		cleared = true
+		hud.show_banner("Run ripresa")
+		_open_doors()
+		return
 	match node.kind:
 		RoomTemplate.KIND_COMBAT:
 			_start_combat()
@@ -141,6 +153,7 @@ func _start_boss() -> void:
 func _on_boss_died() -> void:
 	waves.stop()
 	Run.record_kill()
+	Run.add_currency(Run.config.currency_boss)
 	Run.mark_room_cleared()
 	cleared = true
 	player.freeze_for_victory()
@@ -246,6 +259,8 @@ func _inward(cell: Vector2i) -> Vector2i:
 
 
 func _open_doors() -> void:
+	if not Run.state.room_cleared:
+		Run.mark_reward_taken()
 	for door: Door in doors:
 		door.open()
 	if not doors.is_empty():

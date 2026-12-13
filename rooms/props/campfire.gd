@@ -6,6 +6,9 @@ signal used
 
 const PLAYER_BODY_LAYER: int = 2
 
+## Solo decorativo (Rifugio): non si consuma.
+var decorative: bool = false
+
 var _time: float = 0.0
 var _spent: bool = false
 
@@ -51,7 +54,7 @@ func _draw() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if _spent or not (body is Player):
+	if decorative or _spent or not (body is Player):
 		return
 	_spent = true
 	used.emit()

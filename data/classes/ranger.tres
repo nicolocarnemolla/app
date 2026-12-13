@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/class_data.gd" id="1_class"]
+[ext_resource type="Resource" path="res://data/player/ranger_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://data/player/ranger_visual.tres" id="3_visual"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"ranger"
+display_name = "Ranger"
+description = "Agile e veloce: frecce rapide e una raffica a ventaglio."
+primary_label = "Freccia"
+secondary_label = "Raffica: 5 frecce"
+stats = ExtResource("2_stats")
+visual = ExtResource("3_visual")
+unlock_cost = 60
+color = Color(0.5, 0.85, 0.45, 1)

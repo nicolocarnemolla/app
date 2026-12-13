@@ -6,9 +6,9 @@ config_version=5
 [application]
 
 config/name="Samuele (titolo provvisorio)"
-config/description="Action roguelike 2D top-down — Milestone 1: prototipo di combattimento"
-config/version="0.1.0"
-run/main_scene="res://rooms/Room.tscn"
+config/description="Action roguelike 2D top-down — Milestone 3: meta-progressione"
+config/version="0.3.0"
+run/main_scene="res://hub/Hub.tscn"
 config/icon="res://assets/icon.png"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -19,6 +19,7 @@ RNG="*res://core/rng.gd"
 SaveManager="*res://core/save_manager.gd"
 Pools="*res://core/pools.gd"
 Audio="*res://core/audio.gd"
+Meta="*res://core/meta.gd"
 Run="*res://core/run.gd"
 
 [debug]

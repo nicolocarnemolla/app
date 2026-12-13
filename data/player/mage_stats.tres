@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3]
+
+[ext_resource type="Script" path="res://core/resources/player_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/player/arcane_look.tres" id="2_shot"]
+[ext_resource type="Resource" path="res://data/player/arcane_blast_look.tres" id="3_bolt"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 5
+move_speed = 105.0
+primary_mode = 1
+primary_animation = &"thrust"
+attack_damage = 1
+attack_duration = 0.42
+attack_active_start = 0.22
+combo_hits = 1
+attack_knockback = 90.0
+shot_speed = 240.0
+shot_lifetime = 1.1
+shot_look = ExtResource("2_shot")
+cast_animation = &"spellcast"
+bolt_look = ExtResource("3_bolt")
+cast_damage = 3
+cast_cooldown = 2.2
+cast_duration = 0.45
+cast_release_time = 0.25
+bolt_speed = 200.0
+bolt_lifetime = 1.4
+bolt_knockback = 180.0
+bolt_pierce = 2
+bolt_count = 3
+bolt_spread_degrees = 18.0

@@ -44,7 +44,8 @@ static func build(layer: TileMapLayer, decor_layer: TileMapLayer, layout: RoomLa
 						tile = _pick_weighted(coords[Kind.FLOOR], weights, rng)
 					var decor: Array = coords[Kind.DECOR]
 					if not decor.is_empty() and rng.randf() < theme.decoration_chance and _is_open(layout, cell):
-						decor_layer.set_cell(cell, SOURCE_ID, decor[rng.randi_range(0, decor.size() - 1)])
+						var decor_tile: Vector2i = decor[rng.randi_range(0, decor.size() - 1)]
+						decor_layer.set_cell(cell, SOURCE_ID, decor_tile)
 				RoomLayout.Cell.WALL:
 					var faces: Array = coords[Kind.WALL_FACE]
 					if layout.is_walkable(cell + Vector2i.DOWN):

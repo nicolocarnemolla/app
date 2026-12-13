@@ -14,6 +14,8 @@ var reward: StringName = &"none"
 var inward: Vector2 = Vector2.DOWN
 var tile_size: float = 32.0
 var is_open: bool = false
+## Si può attraversare più volte (Varco del Rifugio).
+var reusable: bool = false
 ## Grafica del varco (facoltativa): senza, la porta è disegnata a codice.
 var closed_texture: Texture2D
 var open_texture: Texture2D
@@ -121,5 +123,5 @@ func _draw_badge() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not is_open or _used or not (body is Player):
 		return
-	_used = true
+	_used = not reusable
 	entered.emit(target_id)

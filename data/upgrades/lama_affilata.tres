@@ -23,3 +23,4 @@ description = "Fendenti +1 danno."
 color = Color(0.95, 0.4, 0.35, 1)
 modifiers = Array[ExtResource("2_mod")]([SubResource("Mod0"), SubResource("Mod1")])
 max_stacks = 3
+classes = Array[StringName]([&"guerriero"])

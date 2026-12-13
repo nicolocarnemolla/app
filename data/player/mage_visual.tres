@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterVisual" format=3]
+
+[ext_resource type="Script" path="res://core/resources/character_visual.gd" id="1_visual"]
+[ext_resource type="Resource" path="res://data/lpc_layouts/lpc_standard.tres" id="2_layout"]
+[ext_resource type="Script" path="res://core/resources/lpc_overlay.gd" id="3_overlay"]
+[ext_resource type="Script" path="res://core/resources/lpc_animation.gd" id="4_anim"]
+
+[sub_resource type="Resource" id="ThrustAnim"]
+script = ExtResource("4_anim")
+name = &"thrust"
+row = 0
+frame_count = 8
+fps = 14.0
+
+[sub_resource type="Resource" id="StaffBehind"]
+script = ExtResource("3_overlay")
+sprite_path = "res://assets/sprites/samuele_mage_thrust_behind.png"
+frame_size = Vector2i(192, 192)
+animation = SubResource("ThrustAnim")
+behind_character = true
+
+[sub_resource type="Resource" id="StaffFront"]
+script = ExtResource("3_overlay")
+sprite_path = "res://assets/sprites/samuele_mage_thrust_front.png"
+frame_size = Vector2i(192, 192)
+animation = SubResource("ThrustAnim")
+
+[resource]
+script = ExtResource("1_visual")
+sprite_path = "res://assets/sprites/samuele_mage.png"
+layout = ExtResource("2_layout")
+overlays = Array[ExtResource("3_overlay")]([SubResource("StaffBehind"), SubResource("StaffFront")])
+placeholder_body = Color(0.3, 0.3, 0.75, 1)
+placeholder_accent = Color(0.75, 0.6, 1, 1)
+placeholder_size = Vector2i(32, 48)

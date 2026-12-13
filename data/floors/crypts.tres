@@ -29,6 +29,9 @@
 [ext_resource type="Resource" path="res://data/upgrades/dardo_perforante.tres" id="u_dardo_perforante"]
 [ext_resource type="Resource" path="res://data/upgrades/triplice_dardo.tres" id="u_triplice_dardo"]
 [ext_resource type="Resource" path="res://data/upgrades/guardia.tres" id="u_guardia"]
+[ext_resource type="Resource" path="res://data/upgrades/mira_infallibile.tres" id="u_mira_infallibile"]
+[ext_resource type="Resource" path="res://data/upgrades/colpo_trapassante.tres" id="u_colpo_trapassante"]
+[ext_resource type="Resource" path="res://data/upgrades/doppia_corda.tres" id="u_doppia_corda"]
 
 [resource]
 script = ExtResource("1_script")
@@ -38,4 +41,4 @@ tile_theme = ExtResource("6_tiles")
 templates = Array[ExtResource("2_t")]([ExtResource("t_arena"), ExtResource("t_colonnato"), ExtResource("t_croce"), ExtResource("t_sala_tombe"), ExtResource("t_ferro_cavallo"), ExtResource("t_navata"), ExtResource("t_tesoro"), ExtResource("t_falo"), ExtResource("t_trono")])
 encounters = Array[ExtResource("3_e")]([ExtResource("e_ossa"), ExtResource("e_arcieri"), ExtResource("e_zombie"), ExtResource("e_spettri"), ExtResource("e_negromante"), ExtResource("e_orda")])
 boss_scene = ExtResource("5_boss")
-upgrade_pool = Array[ExtResource("4_u")]([ExtResource("u_lama_affilata"), ExtResource("u_colpo_poderoso"), ExtResource("u_passo_vento"), ExtResource("u_fiamma_arcana"), ExtResource("u_mente_rapida"), ExtResource("u_dardo_perforante"), ExtResource("u_triplice_dardo"), ExtResource("u_guardia")])
+upgrade_pool = Array[ExtResource("4_u")]([ExtResource("u_lama_affilata"), ExtResource("u_colpo_poderoso"), ExtResource("u_passo_vento"), ExtResource("u_fiamma_arcana"), ExtResource("u_mente_rapida"), ExtResource("u_dardo_perforante"), ExtResource("u_triplice_dardo"), ExtResource("u_guardia"), ExtResource("u_mira_infallibile"), ExtResource("u_colpo_trapassante"), ExtResource("u_doppia_corda")])

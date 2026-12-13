@@ -98,9 +98,9 @@ func _spawn_enemy(scene: PackedScene) -> void:
 	enemy_spawned.emit(enemy)
 
 
-func _on_enemy_died(_enemy: EnemyBase) -> void:
+func _on_enemy_died(enemy: EnemyBase) -> void:
 	alive -= 1
-	Run.record_kill()
+	Run.record_kill(enemy)
 	if phase == Phase.FIGHTING:
 		_check_wave_cleared()
 

@@ -3,12 +3,13 @@ extends Node
 ## Lo stato serializzabile è in `state` (RunState); il resto si ricostruisce dal seed.
 
 signal upgrades_changed
+signal currency_changed(amount: int)
 signal run_finished(victory: bool)
 
 const ROOM_SCENE: String = "res://rooms/Room.tscn"
 ## Caricato a runtime (non preload) per evitare riferimenti ciclici tra script e dati.
 const DEFAULT_FLOOR_PATH: String = "res://data/floors/crypts.tres"
-const BASE_STATS: PlayerStats = preload("res://data/player/samuele_stats.tres")
+const HUB_SCENE: String = "res://hub/Hub.tscn"
 ## Salt del generatore del grafo (vedi RNG.derived).
 const FLOOR_SALT: int = 1
 
@@ -17,6 +18,8 @@ var finished: bool = false
 var victory: bool = false
 var config: FloorConfig = null
 var nodes: Array[FloorNode] = []
+## Classe con cui si gioca la run.
+var class_data: ClassData = null
 var state: RunState = null
 ## Statistiche effettive di Samuele (base + potenziamenti).
 var player_stats: PlayerStats = null
@@ -28,13 +31,15 @@ func _process(delta: float) -> void:
 		state.elapsed_seconds += delta
 
 
-## Nuova run. Con seed 0 ne viene scelto uno casuale.
-func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null) -> void:
+## Nuova run con la classe scelta al Rifugio (o quella indicata). Con seed 0 ne viene scelto uno casuale.
+func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null, chosen: ClassData = null) -> void:
 	RNG.start_run(seed_value)
 	config = floor_config if floor_config != null else load(DEFAULT_FLOOR_PATH) as FloorConfig
 	nodes = FloorGenerator.generate(config, RNG.derived(FLOOR_SALT))
+	class_data = chosen if chosen != null else Meta.selected_class()
 	state = RunState.new()
 	state.run_seed = RNG.run_seed
+	state.class_id = String(class_data.id)
 	upgrades.clear()
 	_rebuild_stats()
 	state.max_health = player_stats.max_health
@@ -47,6 +52,45 @@ func start_new_run(seed_value: int = 0, floor_config: FloorConfig = null) -> voi
 	victory = false
 	SaveManager.run = state
 	upgrades_changed.emit()
+
+
+## Riprende una run salvata: il grafo si rigenera dal seed, il resto arriva dal RunState.
+## Restituisce falso se il salvataggio non è coerente con i dati del gioco.
+func resume(saved: RunState, floor_config: FloorConfig = null) -> bool:
+	var saved_class: ClassData = Meta.catalog.class_by_id(StringName(saved.class_id))
+	if saved_class == null:
+		return false
+	config = floor_config if floor_config != null else load(DEFAULT_FLOOR_PATH) as FloorConfig
+	RNG.start_run(saved.run_seed)
+	nodes = FloorGenerator.generate(config, RNG.derived(FLOOR_SALT))
+	if saved.current_node < 0 or saved.current_node >= nodes.size():
+		return false
+	class_data = saved_class
+	state = saved
+	upgrades.clear()
+	for id: String in state.upgrade_ids:
+		var found: UpgradeData = _upgrade_by_id(StringName(id))
+		if found != null:
+			upgrades.append(found)
+	_rebuild_stats()
+	state.max_health = maxi(state.max_health, 1)
+	state.health = clampi(state.health, 1, state.max_health)
+	RNG.set_state(state.rng_state)
+	active = true
+	finished = false
+	victory = false
+	SaveManager.run = state
+	upgrades_changed.emit()
+	currency_changed.emit(state.currency)
+	return true
+
+
+## Abbandona la run salvata: vale come una sconfitta (le Braci raccolte si tengono).
+func abandon(saved: RunState) -> void:
+	Meta.bank_run(saved, false)
+	SaveManager.clear_run()
+	active = false
+	finished = true
 
 
 func current_node() -> FloorNode:
@@ -82,16 +126,34 @@ func enter_node(id: int) -> void:
 	state.current_node = id
 	state.path.append(id)
 	state.room_index += 1
+	state.room_cleared = false
 	Game.change_room()
 
 
 func mark_room_cleared() -> void:
 	state.rooms_cleared += 1
+	add_currency(config.currency_per_room)
 
 
-func record_kill() -> void:
-	if active:
-		state.kills += 1
+## Stanza superata e ricompensa presa: salvato, così riprendendo la run non la si ripete.
+func mark_reward_taken() -> void:
+	state.room_cleared = true
+	SaveManager.save_run()
+
+
+func record_kill(enemy: EnemyBase = null) -> void:
+	if not active or finished:
+		return
+	state.kills += 1
+	if enemy != null and enemy.data != null:
+		add_currency(enemy.data.currency_reward)
+
+
+func add_currency(amount: int) -> void:
+	if not active or finished or amount <= 0:
+		return
+	state.currency += amount
+	currency_changed.emit(state.currency)
 
 
 func set_health(value: int) -> void:
@@ -111,7 +173,7 @@ func add_max_health(amount: int) -> void:
 func upgrade_offer(rng: RandomNumberGenerator, count: int) -> Array[UpgradeData]:
 	var pool: Array[UpgradeData] = []
 	for u: UpgradeData in config.upgrade_pool:
-		if stacks_of(u) < u.max_stacks:
+		if stacks_of(u) < u.max_stacks and u.allowed_for(class_data.id):
 			pool.append(u)
 	var offer: Array[UpgradeData] = []
 	while offer.size() < count and not pool.is_empty():
@@ -140,9 +202,7 @@ func finish(won: bool) -> void:
 		return
 	finished = true
 	victory = won
-	SaveManager.meta.total_runs += 1
-	SaveManager.meta.total_kills += state.kills
-	SaveManager.save_meta()
+	Meta.bank_run(state, won)
 	SaveManager.clear_run()
 	run_finished.emit(won)
 
@@ -150,6 +210,8 @@ func finish(won: bool) -> void:
 ## Righe di riepilogo per la schermata di fine run.
 func summary_lines() -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
+	lines.append("Classe: %s" % class_data.display_name)
+	lines.append("Braci guadagnate: %d" % state.currency)
 	lines.append("Stanze superate: %d" % state.rooms_cleared)
 	lines.append("Nemici sconfitti: %d" % state.kills)
 	lines.append("Benedizioni: %d" % state.upgrade_ids.size())
@@ -159,7 +221,16 @@ func summary_lines() -> PackedStringArray:
 	return lines
 
 
+## Classe → potenziamenti permanenti → Benedizioni della run.
 func _rebuild_stats() -> void:
-	player_stats = BASE_STATS.duplicate() as PlayerStats
+	player_stats = class_data.stats.duplicate() as PlayerStats
+	Meta.apply_upgrades(player_stats)
 	for u: UpgradeData in upgrades:
 		u.apply_to(player_stats)
+
+
+func _upgrade_by_id(id: StringName) -> UpgradeData:
+	for u: UpgradeData in config.upgrade_pool:
+		if u.id == id:
+			return u
+	return null

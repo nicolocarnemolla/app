@@ -62,6 +62,15 @@ const PATTERNS: Dictionary[StringName, Array] = {
 		"..XXX..",
 		"...X...",
 	],
+	&"ember": [
+		"...X...",
+		"..XX...",
+		".XXXX..",
+		".XXXXX.",
+		"XXX.XXX",
+		".XX.XX.",
+		"..XXX..",
+	],
 }
 
 const COLORS: Dictionary[StringName, Color] = {
@@ -72,6 +81,7 @@ const COLORS: Dictionary[StringName, Color] = {
 	&"upgrade": Color(1.0, 0.88, 0.35),
 	&"heal": Color(0.9, 0.2, 0.25),
 	&"max_hp": Color(1.0, 0.45, 0.55),
+	&"ember": Color(1.0, 0.6, 0.2),
 }
 
 
