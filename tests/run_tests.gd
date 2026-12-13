@@ -1,10 +1,12 @@
 extends Node
-## Test automatici di M1 (senza grafica):
+## Test automatici di M1 + M2 (senza grafica):
 ##   godot --headless --path . res://tests/TestRunner.tscn
 ## Esce con codice 0 se tutti i test passano, 1 altrimenti.
 
 const ROOM_SCENE: String = "res://rooms/Room.tscn"
 const SKELETON: PackedScene = preload("res://entities/enemies/Skeleton.tscn")
+const ARCHER: PackedScene = preload("res://entities/enemies/SkeletonArcher.tscn")
+const TEST_SEED: int = 12345
 
 var _failures: int = 0
 var _checks: int = 0
@@ -46,20 +48,42 @@ func _release_all_actions() -> void:
 		Input.action_release(action)
 
 
-## Carica una stanza pulita con le ondate ferme.
+## Carica la prima stanza di una run nuova (seed fisso) con le ondate ferme.
 func _load_room() -> Room:
+	var room: Room = await _load_run_room(TEST_SEED, -1)
+	room.waves.stop()
+	return room
+
+
+## Avvia una run con il seed dato e carica il nodo indicato (-1 = il primo).
+func _load_run_room(seed_value: int, node_id: int) -> Room:
 	_release_all_actions()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Pools.release_all()
+	Run.start_new_run(seed_value)
+	if node_id >= 0:
+		Run.state.current_node = node_id
 	var previous: Node = get_tree().current_scene
 	get_tree().change_scene_to_file(ROOM_SCENE)
+	return await _wait_new_room(previous)
+
+
+func _wait_new_room(previous: Node) -> Room:
 	while get_tree().current_scene == previous or not (get_tree().current_scene is Room):
 		await get_tree().process_frame
 	await _frames(2)
-	var room: Room = get_tree().current_scene as Room
-	room.waves.stop()
-	return room
+	return get_tree().current_scene as Room
+
+
+func _kill_wave_enemies(room: Room) -> int:
+	var killed: int = 0
+	for child: Node in room.entities.get_children():
+		var e: EnemyBase = child as EnemyBase
+		if e != null and not e.is_dead():
+			e.health.take_damage(99)
+			killed += 1
+	return killed
 
 
 func _spawn_skeleton(room: Room, pos: Vector2) -> EnemyBase:
@@ -87,9 +111,20 @@ func _run_all() -> void:
 	await _test_skeleton_telegraph()
 	await _test_cast()
 	await _test_touch_multitouch()
-	await _test_game_over_and_restart()
-	await _test_waves_victory()
+	print("== Test M2 ==")
+	_test_floor_generation()
+	_test_room_templates()
+	_test_upgrades()
+	await _test_room_flow()
+	await _test_ranged_and_data_enemies()
+	await _test_boss()
+	await _test_death_and_new_run()
 	print("== %d controlli, %d falliti ==" % [_checks, _failures])
+	# Chiusura pulita: niente risorse lasciate in vita all'uscita.
+	get_tree().paused = false
+	Pools.release_all()
+	get_tree().current_scene.queue_free()
+	await _frames(3)
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
@@ -354,47 +389,287 @@ func _test_touch_multitouch() -> void:
 	_check(not Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"attack"), "rilascio delle dita = rilascio delle azioni")
 
 
-func _test_game_over_and_restart() -> void:
-	print("[Game over e riavvio]")
+func _graph_signature(nodes: Array[FloorNode]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for n: FloorNode in nodes:
+		parts.append("%d:%d:%s:%s:%d:%d:%s:%d" % [n.id, n.depth, n.kind, n.reward, n.template_index, n.encounter_index, str(n.next), n.room_seed])
+	return "|".join(parts)
+
+
+func _test_floor_generation() -> void:
+	print("[Piano generato da seed]")
+	Run.start_new_run(777)
+	var a: String = _graph_signature(Run.nodes)
+	var config: FloorConfig = Run.config
+	Run.start_new_run(777)
+	var b: String = _graph_signature(Run.nodes)
+	_check(a == b, "stesso seed → stesso grafo, stesse stanze e stessi incontri")
+	Run.start_new_run(778)
+	_check(_graph_signature(Run.nodes) != a, "seed diverso → piano diverso")
+	# Proprietà strutturali su molti seed.
+	var ok: bool = true
+	var saw_treasure: bool = false
+	var reward_kinds: Dictionary[StringName, bool] = {}
+	for seed_value: int in range(1, 60):
+		var nodes: Array[FloorNode] = FloorGenerator.generate(config, RNG.derived(seed_value))
+		var last: int = config.depth - 1
+		var incoming: Dictionary[int, bool] = {0: true}
+		for n: FloorNode in nodes:
+			if n.depth == 0 and (n.kind != RoomTemplate.KIND_COMBAT or n.reward != FloorNode.REWARD_UPGRADE):
+				ok = false
+			if n.depth == last and n.kind != RoomTemplate.KIND_BOSS:
+				ok = false
+			if n.depth == last - 1 and n.kind != RoomTemplate.KIND_REST:
+				ok = false
+			if n.depth < last and (n.next.is_empty() or n.next.size() > 3):
+				ok = false
+			if n.template_index < 0 or (n.kind == RoomTemplate.KIND_COMBAT and n.encounter_index < 0):
+				ok = false
+			for t: int in n.next:
+				incoming[t] = true
+				if nodes[t].depth != n.depth + 1:
+					ok = false
+			saw_treasure = saw_treasure or n.kind == RoomTemplate.KIND_TREASURE
+			reward_kinds[n.reward] = true
+		if incoming.size() != nodes.size():
+			ok = false
+		# Incontri adatti alla profondità.
+		for n: FloorNode in nodes:
+			if n.encounter_index >= 0:
+				var e: EncounterData = config.encounters[n.encounter_index]
+				if n.depth < e.min_depth or n.depth > e.max_depth:
+					ok = false
+	_check(ok, "struttura valida su 59 seed (inizio combattimento, falò, boss, porte 1–3, tutti i nodi raggiungibili)")
+	_check(saw_treasure, "compaiono stanze del tesoro")
+	_check(reward_kinds.has(FloorNode.REWARD_HEAL) and reward_kinds.has(FloorNode.REWARD_MAX_HP), "ricompense Cura e Vigore presenti")
+
+
+func _test_room_templates() -> void:
+	print("[Template delle stanze]")
+	var config: FloorConfig = load(Run.DEFAULT_FLOOR_PATH) as FloorConfig
+	var all_ok: bool = true
+	for t: RoomTemplate in config.templates:
+		var layout: RoomLayout = RoomLayout.parse(t.layout, t.tile_size)
+		var problems: PackedStringArray = PackedStringArray()
+		if not layout.is_walkable(layout.player_spawn):
+			problems.append("P non calpestabile")
+		if layout.pixel_size().x < 640 or layout.pixel_size().y < 360:
+			problems.append("più piccola dello schermo")
+		var needed: int = 0 if t.kinds.has(RoomTemplate.KIND_BOSS) else (1 if t.kinds.has(RoomTemplate.KIND_REST) else 3)
+		if layout.door_slots.size() < needed:
+			problems.append("porte insufficienti")
+		for d: Vector2i in layout.door_slots:
+			var near_floor: bool = false
+			for dir: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+				near_floor = near_floor or layout.is_walkable(d + dir)
+			if not near_floor:
+				problems.append("porta senza pavimento davanti")
+		if not layout.is_walkable(layout.feature_point):
+			problems.append("F non calpestabile")
+		if t.kinds.has(RoomTemplate.KIND_COMBAT) and layout.spawn_points.size() < 4:
+			problems.append("pochi punti S")
+		if not problems.is_empty():
+			all_ok = false
+			print("    %s: %s" % [t.id, ", ".join(problems)])
+	_check(all_ok, "%d piante ASCII valide (P, F, porte, spawn, dimensioni)" % config.templates.size())
+
+
+func _test_upgrades() -> void:
+	print("[Benedizioni]")
+	Run.start_new_run(TEST_SEED)
+	var base_damage: int = Run.player_stats.attack_damage
+	var by_id: Dictionary[StringName, UpgradeData] = {}
+	for u: UpgradeData in Run.config.upgrade_pool:
+		by_id[u.id] = u
+	_check(by_id.size() >= 8, "almeno 8 Benedizioni nel pool (%d)" % by_id.size())
+	Run.apply_upgrade(by_id[&"lama_affilata"])
+	_check(Run.player_stats.attack_damage == base_damage + 1, "Lama affilata: +1 danno")
+	_check(Run.BASE_STATS.attack_damage == base_damage, "le statistiche base non vengono modificate")
+	var hp_before: int = Run.state.max_health
+	Run.apply_upgrade(by_id[&"guardia"])
+	_check(Run.state.max_health == hp_before + 2 and Run.state.health == hp_before + 2, "Guardia: +2 HP massimi")
+	Run.apply_upgrade(by_id[&"triplice_dardo"])
+	_check(Run.player_stats.bolt_count == 3, "Triplice dardo: 3 dardi")
+	var offered_triple: bool = false
+	for i: int in 30:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = i
+		var offer: Array[UpgradeData] = Run.upgrade_offer(rng, 3)
+		if offer.size() != 3:
+			offered_triple = true
+		for u: UpgradeData in offer:
+			if u.id == &"triplice_dardo":
+				offered_triple = true
+	_check(not offered_triple, "offerte di 3, senza Benedizioni già al massimo")
+	var r1: RandomNumberGenerator = RandomNumberGenerator.new()
+	var r2: RandomNumberGenerator = RandomNumberGenerator.new()
+	r1.seed = 9
+	r2.seed = 9
+	_check(Run.upgrade_offer(r1, 3) == Run.upgrade_offer(r2, 3), "offerta deterministica a parità di seed")
+
+
+func _test_room_flow() -> void:
+	print("[Stanza → ricompensa → porta → stanza successiva]")
+	var room: Room = await _load_run_room(TEST_SEED, -1)
+	_check(SaveManager.run == Run.state, "RunState passato al SaveManager all'ingresso")
+	_check(room.node.id == 0 and room.node.kind == RoomTemplate.KIND_COMBAT, "la run inizia con un combattimento")
+	_check(room.doors.size() == room.node.next.size(), "una porta per ogni stanza successiva (%d)" % room.doors.size())
+	var badges_ok: bool = true
+	for door: Door in room.doors:
+		var target: FloorNode = Run.nodes[door.target_id]
+		badges_ok = badges_ok and door.kind == target.kind and door.reward == target.reward and not door.is_open
+	_check(badges_ok, "le porte mostrano tipo e ricompensa della stanza successiva, chiuse")
+	room.player.hurtbox.enabled = false
+	var waves_seen: int = 0
+	while room.waves.phase != WaveManager.Phase.DONE and waves_seen < 10:
+		while room.waves.phase != WaveManager.Phase.FIGHTING and room.waves.phase != WaveManager.Phase.DONE:
+			await get_tree().physics_frame
+		await _seconds(0.9)
+		_kill_wave_enemies(room)
+		waves_seen += 1
+		await _frames(2)
+	_check(room.cleared and Run.state.kills > 0, "stanza superata (%d nemici)" % Run.state.kills)
+	_check(room.reward_pickup != null and room.reward_pickup.reward == FloorNode.REWARD_UPGRADE, "compare la Benedizione promessa")
+	room.player.hurtbox.enabled = true
+	room.player.health.take_damage(2)
+	await _frames(2)
+	room.player.global_position = room.reward_pickup.global_position
+	await _frames(4)
+	_check(room.upgrade_choice.shown and get_tree().paused and room.upgrade_choice.cards.size() == 3, "scelta fra 3 Benedizioni, gioco in pausa")
+	room.upgrade_choice.pick_index(0)
+	await _frames(2)
+	_check(Run.state.upgrade_ids.size() == 1 and not get_tree().paused, "Benedizione applicata al RunState")
+	var all_open: bool = true
+	for door: Door in room.doors:
+		all_open = all_open and door.is_open
+	_check(all_open, "le porte si aprono dopo la ricompensa")
+	var door: Door = room.doors[0]
+	var target_id: int = door.target_id
+	var hp: int = Run.state.health
+	var stats_after: PlayerStats = Run.player_stats
+	room.player.global_position = door.global_position + door.inward * 40.0
+	var previous: Node = room
+	var next_room: Room = await _wait_new_room(previous)
+	_check(Run.state.current_node == target_id and next_room.node.id == target_id, "attraversata la porta si entra nella stanza scelta")
+	_check(Run.state.path == [0, target_id] and Run.state.rooms_cleared == 1, "percorso e stanze superate registrati")
+	_check(next_room.player.health.current == hp and hp < next_room.player.health.max_health, "gli HP restano tra le stanze (%d)" % hp)
+	_check(next_room.player.stats == stats_after, "le Benedizioni restano tra le stanze")
+	next_room.waves.stop()
+
+
+func _test_ranged_and_data_enemies() -> void:
+	print("[Nemici a distanza e nemici solo-dati]")
+	var base_script: Script = EnemyBase
+	var data_only: bool = true
+	for path: String in ["res://entities/enemies/Zombie.tscn", "res://entities/enemies/Wraith.tscn", "res://entities/enemies/Necromancer.tscn", "res://entities/enemies/SkeletonArcher.tscn"]:
+		var e: EnemyBase = (load(path) as PackedScene).instantiate() as EnemyBase
+		data_only = data_only and e != null and e.get_script() == base_script and e.data.resource_path != "res://data/enemies/skeleton.tres"
+		e.free()
+	_check(data_only, "zombie, spettro, negromante e arciere riusano EnemyBase con un .tres diverso")
 	var room: Room = await _load_room()
+	var player: Player = room.player
+	var archer: EnemyBase = ARCHER.instantiate() as EnemyBase
+	archer.position = player.global_position + Vector2(170, 0)
+	room.entities.add_child(archer)
+	var hp: int = player.health.current
+	var windup_seen: bool = false
+	var projectile_seen: bool = false
+	var kept_distance: bool = true
+	for i: int in 300:
+		await get_tree().physics_frame
+		if archer.state == EnemyBase.State.WINDUP:
+			windup_seen = true
+		if archer.state == EnemyBase.State.CHASE and archer.global_position.distance_to(player.global_position) < 40.0:
+			kept_distance = false
+		for child: Node in Pools.get_children():
+			var p: EnemyProjectile = child as EnemyProjectile
+			if p != null and p.active:
+				projectile_seen = true
+		if player.health.current < hp:
+			break
+	_check(windup_seen, "l'arciere prende la mira con preavviso")
+	_check(projectile_seen, "scocca una freccia (proiettile in pool)")
+	_check(player.health.current == hp - 1, "la freccia colpisce Samuele fermo")
+	_check(kept_distance, "l'arciere mantiene la distanza")
+
+
+func _boss_node_id() -> int:
+	for n: FloorNode in Run.nodes:
+		if n.kind == RoomTemplate.KIND_BOSS:
+			return n.id
+	return -1
+
+
+func _test_boss() -> void:
+	print("[Boss: Morvath]")
+	Run.start_new_run(TEST_SEED)
+	var room: Room = await _load_run_room(TEST_SEED, _boss_node_id())
+	var boss: Boss = room.boss
+	_check(boss != null and room.hud.boss_bar.visible, "il boss compare con la barra della vita")
+	var player: Player = room.player
+	player.global_position = boss.global_position + Vector2(0, 50)
+	var windup_frames: int = 0
+	for i: int in 400:
+		await get_tree().physics_frame
+		if boss.state == Boss.State.SWEEP_WINDUP:
+			windup_frames += 1
+		if boss.state == Boss.State.SWEEP:
+			break
+	_check(windup_frames >= 30, "fendente con preavviso di almeno 0,5 s (%d frame)" % windup_frames)
+	await _frames(3)
+	_check(player.health.current == player.health.max_health - 2, "il fendente infligge 2 danni (HP %d)" % player.health.current)
+	player.hurtbox.enabled = false
+	boss.health.take_damage(floori(boss.health.max_health * 0.5) - 1)
+	await _frames(1)
+	_check(boss.phase == 1, "fase 1 sopra il 50%")
+	boss.hurtbox.receive_hit(_hit(2))
+	await _frames(1)
+	_check(boss.phase == 2 and boss.state == Boss.State.PHASE_SHIFT and boss.hurtbox.invulnerable, "sotto il 50%: fase 2 (con pausa invulnerabile)")
+	var ring_windup: bool = false
+	var max_projectiles: int = 0
+	var summoned: bool = false
+	for i: int in 900:
+		await get_tree().physics_frame
+		player.global_position = boss.global_position + Vector2(0, 50)
+		if boss.state == Boss.State.RING_WINDUP:
+			ring_windup = true
+		if boss.minions.size() > 0:
+			summoned = true
+		var count: int = 0
+		for child: Node in Pools.get_children():
+			var p: EnemyProjectile = child as EnemyProjectile
+			if p != null and p.active:
+				count += 1
+		max_projectiles = maxi(max_projectiles, count)
+		if ring_windup and max_projectiles >= boss.data.ring_count and summoned:
+			break
+	_check(ring_windup and max_projectiles >= boss.data.ring_count, "fase 2: anello di schegge con preavviso (%d proiettili)" % max_projectiles)
+	_check(summoned, "evoca scheletri")
+	boss.health.take_damage(999)
+	await get_tree().create_timer(Game.feel.end_screen_delay + 1.4, true, false, true).timeout
+	_check(Run.finished and Run.victory, "sconfiggere il boss fa vincere la run")
+	_check(room.end_screen.shown and room.end_screen.victory and room.end_screen.title.text == "Le Cripte sono libere", "schermata di vittoria")
+	_check(room.end_screen.summary.text.contains("Seed: %d" % TEST_SEED), "riepilogo con statistiche e seed")
+
+
+func _hit(damage: int) -> HitData:
+	var hit: HitData = HitData.new()
+	hit.damage = damage
+	hit.knockback = Vector2.ZERO
+	return hit
+
+
+func _test_death_and_new_run() -> void:
+	print("[Morte → fine run → nuova run]")
+	var room: Room = await _load_room()
+	var old_seed: int = Run.state.run_seed
 	room.player.health.take_damage(99)
 	_check(room.player.state == Player.State.DEAD and room.player.sprite.animation == &"hurt", "morte con animazione hurt")
 	await get_tree().create_timer(Game.feel.end_screen_delay + 0.6, true, false, true).timeout
-	_check(room.end_screen.shown and not room.end_screen.victory, "schermata Game Over")
+	_check(room.end_screen.shown and not room.end_screen.victory and room.end_screen.title.text == "La run è finita", "schermata «La run è finita»")
+	_check(room.end_screen.summary.text.contains("Stanze superate"), "riepilogo della run")
 	room.end_screen.restart_button.pressed.emit()
-	await _frames(3)
-	var new_room: Room = get_tree().current_scene as Room
-	_check(new_room != null and new_room != room, "Ricomincia ricarica la stanza")
-	_check(new_room.player.health.current == 6 and not get_tree().paused, "stanza nuova, HP pieni, gioco non in pausa")
-
-
-func _test_waves_victory() -> void:
-	print("[Ondate e vittoria]")
-	_release_all_actions()
-	get_tree().change_scene_to_file(ROOM_SCENE)
-	await _frames(3)
-	var room: Room = get_tree().current_scene as Room
-	room.player.hurtbox.enabled = false # Il test non deve dipendere dalla mira.
-	var sizes: Array[int] = []
-	room.waves.wave_started.connect(func(_n: int, _t: int) -> void: sizes.append(0))
-	var spawned_per_wave: Array[int] = []
-	for wave: int in 3:
-		while room.waves.phase != WaveManager.Phase.FIGHTING:
-			await get_tree().physics_frame
-		await _seconds(1.0)
-		var enemies: Array[EnemyBase] = []
-		for child: Node in room.entities.get_children():
-			var e: EnemyBase = child as EnemyBase
-			if e != null and not e.is_dead():
-				enemies.append(e)
-		spawned_per_wave.append(enemies.size())
-		for e: EnemyBase in enemies:
-			e.health.take_damage(99)
-		await get_tree().physics_frame
-	_check(spawned_per_wave == [3, 5, 7], "ondate di 3, 5, 7 scheletri (%s)" % str(spawned_per_wave))
-	_check(sizes.size() == 3, "3 ondate annunciate")
-	await get_tree().create_timer(Game.feel.end_screen_delay + 0.6, true, false, true).timeout
-	_check(room.end_screen.shown and room.end_screen.victory, "schermata Stanza completata")
-	room.end_screen.restart_button.pressed.emit()
-	await _frames(3)
-	_check(get_tree().current_scene != room, "Ricomincia dalla vittoria ricarica la stanza")
+	var new_room: Room = await _wait_new_room(room)
+	_check(Run.active and not Run.finished and Run.state.run_seed != old_seed, "nuova run con un seed diverso")
+	_check(Run.state.current_node == 0 and Run.state.upgrade_ids.is_empty(), "si riparte dalla prima stanza senza Benedizioni")
+	_check(new_room.player.health.current == 6 and not get_tree().paused, "HP pieni, gioco non in pausa")

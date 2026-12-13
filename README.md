@@ -3,7 +3,7 @@
 Action roguelike 2D top-down in pixel art per Android, realizzato con **Godot 4.8** (GDScript tipizzato, renderer *Compatibility*).
 La visione completa e la roadmap sono in [`SPEC.md`](SPEC.md).
 
-**Stato: Milestone 1, il prototipo di combattimento.** È una stanza chiusa in cui Samuele affronta 3 ondate di scheletri, con controlli touch e da tastiera.
+**Stato: Milestone 2, il loop della run.** Una run completa nelle *Cripte di Vel-Anor*: un piano di 8 livelli generato dal seed, stanze di combattimento, tesoro e falò, porte con il tipo della stanza successiva e la sua ricompensa, Benedizioni (potenziamenti), 5 tipi di nemici e il boss Morvath in 2 fasi. La run finisce con la vittoria o con la morte, poi si ricomincia con un seed nuovo. Il design è descritto in [`docs/M2.md`](docs/M2.md).
 
 ## Aprire e avviare
 
@@ -28,13 +28,14 @@ Su desktop i controlli touch sono nascosti. Per provarli con il mouse imposta `f
 ## Struttura
 
 ```
-core/          autoload (Game, RNG, SaveManager stub, Pools, Audio) e classi Resource dei dati
+core/          autoload (Game, RNG, Run, SaveManager stub, Pools, Audio), generatore del piano, classi Resource dei dati
 components/    HealthComponent, Hitbox, Hurtbox, KnockbackComponent, LpcCharacterSprite, Shadow
-entities/      player/, enemies/ (EnemyBase + Skeleton), projectiles/ (MagicBolt)
-data/          tutti i valori di gameplay in .tres: player/, enemies/, feel/, rooms/, ui/, lpc_layouts/, audio/
+entities/      player/, enemies/ (EnemyBase + 5 nemici), boss/ (Morvath), projectiles/ (MagicBolt, EnemyProjectile)
+data/          tutti i valori di gameplay in .tres: player/, enemies/, boss/, projectiles/, rooms/ (piante ASCII),
+               encounters/, upgrades/, floors/, feel/, ui/, lpc_layouts/, audio/
 fx/            hit-stop/shake (camera), shader del flash, scintille, numeri del danno, effetto di spawn
-rooms/         Room.tscn, costruzione della mappa a tile, gestione delle ondate
-ui/            HUD, TouchControls, PauseMenu (con Crediti), GameOver (vittoria/sconfitta)
+rooms/         Room.tscn, mappa a tile dalla pianta ASCII, ondate, props/ (porte, ricompense, falò)
+ui/            HUD (con barra del boss), TouchControls, PauseMenu (con Crediti), scelta della Benedizione, fine run
 tools/         builder di SpriteFrames dal layout LPC, generatore dei placeholder
 tests/         test automatici e cattura di screenshot
 assets/        sprites/ e tiles/ (vuote finché non arrivano i PNG LPC)
@@ -45,9 +46,13 @@ assets/        sprites/ e tiles/ (vuote finché non arrivano i PNG LPC)
 Nel codice non ci sono valori di gameplay scritti a mano: si modificano tutti dall'Inspector.
 
 - `data/player/samuele_stats.tres`: HP, velocità, attacco, combo, schivata, magia, input buffer.
-- `data/enemies/skeleton.tres`: HP, velocità, raggio di ingaggio, preavviso, affondo, stordimento.
+- `data/enemies/*.tres`: HP, velocità, ingaggio, comportamento (mischia o a distanza), preavviso, affondo o proiettile. Zombie, spettro e negromante sono definiti solo con i dati.
+- `data/boss/morvath.tres`: vita, fendente, evocazione, anello di schegge, soglia e velocità della fase 2.
+- `data/floors/crypts.tres`: profondità del piano, nodi per livello, probabilità del tesoro, piante, incontri, pool di Benedizioni, pesi delle ricompense.
+- `data/rooms/*.tres`: piante ASCII (`#` muro, `.` pavimento, `O` colonna, `P` partenza, `S` spawn, `D` porta, `F` ricompensa/falò/boss). Per creare una stanza nuova si aggiunge un `.tres` e lo si inserisce nella lista `templates` del piano.
+- `data/encounters/*.tres`: ondate, profondità minima e massima, peso.
+- `data/upgrades/*.tres`: Benedizioni come elenco di modificatori (`stat`, `multiply`, `add`) di `PlayerStats`.
 - `data/feel/feel_config.tres`: hit-stop, screen shake, flash, knockback, particelle, numeri del danno (attivabili e disattivabili).
-- `data/rooms/test_room.tres` e `test_room_waves.tres`: dimensioni della stanza, colonne, ondate (3, 5, 7).
 - `data/ui/touch_config.tres`: raggio del joystick (60 px), zona morta (15%), dimensioni e posizioni dei pulsanti.
 - `data/audio/sfx_library.tres`: associa i suoni (`swing`, `hit`, `dodge`, `cast`, `player_hurt`, `enemy_death`, …) ai file audio. Per ora è vuoto; i punti in cui il codice richiama i suoni ci sono già.
 
@@ -69,7 +74,16 @@ godot --headless --path . res://tests/TestRunner.tscn        # codice di uscita 
 xvfb-run godot --path . --resolution 1280x720 res://tests/Capture.tscn -- /percorso/screenshot
 ```
 
-I test controllano l'Input Map, il layout LPC (righe e frame per direzione), il movimento, l'attacco e la combo, hit-stop/flash/shake/knockback, l'invulnerabilità della schivata, il preavviso di 0,4 s dello scheletro e la possibilità di schivarlo, la magia e il suo cooldown, il multitouch (joystick più pulsante insieme, zona morta), il game over, la vittoria dopo le ondate 3/5/7 e il riavvio.
+I test di M1 controllano l'Input Map, il layout LPC, il movimento, l'attacco e la combo, hit-stop/flash/shake/knockback, l'invulnerabilità della schivata, il preavviso dello scheletro e la possibilità di schivarlo, la magia e il suo cooldown, il multitouch.
+
+I test di M2 controllano:
+- che il piano sia deterministico a parità di seed e strutturalmente valido su 59 seed;
+- che tutte le piante ASCII siano valide;
+- le Benedizioni;
+- il flusso stanza → ricompensa → scelta → porte → stanza successiva, con HP e Benedizioni mantenuti;
+- l'arciere a distanza e i nemici definiti solo con i dati;
+- il boss (preavvisi, fase 2, anello, evocazione, vittoria);
+- la morte seguita da una nuova run con un seed diverso.
 
 ## Export Android (APK di debug)
 

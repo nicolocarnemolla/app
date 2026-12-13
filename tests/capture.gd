@@ -32,70 +32,97 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
-func _run() -> void:
+func _load(node_id: int) -> Room:
+	get_tree().paused = false
+	Pools.release_all()
+	Run.start_new_run(12345)
+	if node_id >= 0:
+		Run.state.current_node = node_id
+	var previous: Node = get_tree().current_scene
 	get_tree().change_scene_to_file("res://rooms/Room.tscn")
-	await _wait(0.4)
-	var room: Room = get_tree().current_scene as Room
-	room.waves.stop()
-	var pad: TouchControls = room.get_node("TouchControls/Pad") as TouchControls
-	pad.visible = true
-	var skeleton_scene: PackedScene = load("res://entities/enemies/Skeleton.tscn") as PackedScene
-	for offset: Vector2 in [Vector2(110, -20), Vector2(-120, 30), Vector2(60, 90)]:
-		var e: EnemyBase = skeleton_scene.instantiate() as EnemyBase
-		e.position = room.player.global_position + offset
-		room.entities.add_child(e)
-	await _wait(0.35)
-	await _shot("01_spawn")
-	# Joystick premuto (simulato) + camminata.
-	var to_window: Transform2D = get_viewport().get_final_transform()
-	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
-	touch.index = 0
-	touch.pressed = true
-	touch.position = to_window * Vector2(110, 260)
-	Input.parse_input_event(touch)
-	var drag: InputEventScreenDrag = InputEventScreenDrag.new()
-	drag.index = 0
-	drag.position = to_window * Vector2(150, 250)
-	Input.parse_input_event(drag)
+	while get_tree().current_scene == previous or not (get_tree().current_scene is Room):
+		await get_tree().process_frame
 	await _wait(0.5)
-	await _shot("02_walk_joystick")
-	touch.pressed = false
-	Input.parse_input_event(touch)
-	# Attesa del preavviso di uno scheletro.
+	return get_tree().current_scene as Room
+
+
+func _spawn(room: Room, path: String, offset: Vector2) -> EnemyBase:
+	var e: EnemyBase = (load(path) as PackedScene).instantiate() as EnemyBase
+	e.position = room.player.global_position + offset
+	room.entities.add_child(e)
+	return e
+
+
+func _run() -> void:
+	# 1. Prima stanza: combattimento, porte chiuse con le insegne.
+	var room: Room = await _load(-1)
+	await _wait(1.6)
+	await _shot("m2_01_combat")
+	room.waves.stop()
+	for child: Node in room.entities.get_children():
+		var e: EnemyBase = child as EnemyBase
+		if e != null:
+			e.queue_free()
+	# 2. Nemici M2 fermi in posa.
+	room.player.hurtbox.enabled = false
+	var paths: Array[String] = ["res://entities/enemies/Skeleton.tscn", "res://entities/enemies/SkeletonArcher.tscn",
+		"res://entities/enemies/Zombie.tscn", "res://entities/enemies/Wraith.tscn", "res://entities/enemies/Necromancer.tscn"]
+	for i: int in paths.size():
+		_spawn(room, paths[i], Vector2(-160 + i * 80, -70))
+	await _wait(2.2)
+	await _shot("m2_02_enemies")
+	await _wait(0.8)
+	await _shot("m2_03_enemies_attack")
+	# 3. Ricompensa e scelta della Benedizione.
+	for child: Node in room.entities.get_children():
+		var e: EnemyBase = child as EnemyBase
+		if e != null:
+			e.queue_free()
+	room._on_room_cleared()
+	await _wait(0.6)
+	await _shot("m2_04_reward")
+	room.player.global_position = room.reward_pickup.global_position
+	await _wait(0.5)
+	await _shot("m2_05_upgrade_choice")
+	room.upgrade_choice.pick_index(0)
+	room.player.global_position = room.doors[0].global_position + Vector2(0, 90)
+	await _wait(0.8)
+	await _shot("m2_06_doors_open")
+	# 4. Falò.
+	var rest_id: int = -1
+	for n: FloorNode in Run.nodes:
+		if n.kind == RoomTemplate.KIND_REST:
+			rest_id = n.id
+	room = await _load(rest_id)
+	await _shot("m2_07_rest")
+	# 5. Boss: preavviso del fendente, fase 2, anello.
+	var boss_id: int = Run.nodes.size() - 1
+	room = await _load(boss_id)
+	room.player.hurtbox.enabled = false
+	await _wait(1.0)
+	await _shot("m2_08_boss_intro")
+	room.player.global_position = room.boss.global_position + Vector2(0, 55)
 	for i: int in 300:
 		await get_tree().physics_frame
-		var telegraph: bool = false
-		for child: Node in room.entities.get_children():
-			var e: EnemyBase = child as EnemyBase
-			if e != null and e.state == EnemyBase.State.WINDUP and e._state_time > 0.1:
-				telegraph = true
-		if telegraph:
+		if room.boss.state == Boss.State.SWEEP_WINDUP and room.boss._state_time > 0.45:
 			break
-	await _shot("03_telegraph")
-	Input.action_press(&"attack")
-	await _wait(0.13)
-	await _shot("04_slash")
-	Input.action_release(&"attack")
-	await _wait(0.4)
-	room.player.facing = Vector2.LEFT
-	Input.action_press(&"cast")
-	await _wait(0.32)
-	await _shot("05_cast")
-	Input.action_release(&"cast")
-	await _wait(0.4)
-	Input.action_press(&"dodge")
-	Input.action_press(&"move_down")
-	await _wait(0.12)
-	await _shot("06_dodge")
-	Input.action_release(&"dodge")
-	Input.action_release(&"move_down")
-	room.pause_menu.open()
-	await _wait(0.2)
-	await _shot("07_pause")
-	room.pause_menu.close()
+	await _shot("m2_09_boss_sweep_telegraph")
+	room.boss.health.take_damage(floori(room.boss.health.max_health * 0.5))
+	room.boss.hurtbox.receive_hit(HitData.new())
+	for i: int in 900:
+		await get_tree().physics_frame
+		room.player.global_position = room.boss.global_position + Vector2(0, 55)
+		if room.boss.state == Boss.State.RING_WINDUP and room.boss._state_time > 0.5:
+			break
+	await _shot("m2_10_boss_ring_telegraph")
+	await _wait(0.45)
+	await _shot("m2_11_boss_ring")
+	room.boss.health.take_damage(999)
+	await _wait(3.2)
+	await _shot("m2_12_victory")
+	# 6. Morte.
+	room = await _load(-1)
 	room.player.health.take_damage(99)
-	await _wait(0.4)
-	await _shot("08_death")
-	await _wait(1.5)
-	await _shot("09_game_over")
+	await _wait(2.0)
+	await _shot("m2_13_run_over")
 	get_tree().quit()
