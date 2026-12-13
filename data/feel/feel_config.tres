@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FeelConfig" format=3]
+
+[ext_resource type="Script" path="res://core/resources/feel_config.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+hitstop_enabled = true
+hitstop_on_enemy_hit = 0.055
+hitstop_on_enemy_kill = 0.075
+hitstop_on_player_hurt = 0.07
+hitstop_time_scale = 0.0
+shake_enabled = true
+shake_on_enemy_hit = 0.25
+shake_on_enemy_kill = 0.35
+shake_on_player_hurt = 0.6
+shake_on_cast = 0.1
+shake_max_offset = Vector2(8, 6)
+shake_max_roll_degrees = 0.0
+shake_decay = 2.2
+shake_noise_speed = 40.0
+hit_flash_color = Color(1, 1, 1, 1)
+hit_flash_time = 0.12
+telegraph_flash_color = Color(1, 0.15, 0.1, 1)
+telegraph_flash_strength = 0.75
+knockback_friction = 900.0
+hit_sparks_enabled = true
+damage_numbers_enabled = true
+damage_number_rise = 18.0
+damage_number_time = 0.55
+dodge_ghost_enabled = true
+dodge_ghost_fade_time = 0.2
+dodge_ghost_color = Color(0.55, 0.8, 1, 0.6)
+end_screen_delay = 1.2

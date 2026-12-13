@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/android/
+/build/
+*.apk
+*.aab
+*.keystore
+!debug.keystore.example
+export_credentials.cfg
+# OS
+.DS_Store
+Thumbs.db
