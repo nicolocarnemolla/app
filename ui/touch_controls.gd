@@ -27,7 +27,7 @@ func _ready() -> void:
 	_buttons = [
 		{"action": &"attack", "label": "Attacco", "radius": config.attack_button_radius, "offset": config.attack_button_offset, "color": Color(0.85, 0.3, 0.25)},
 		{"action": &"dodge", "label": "Schiva", "radius": config.small_button_radius, "offset": config.dodge_button_offset, "color": Color(0.35, 0.75, 0.45)},
-		{"action": &"cast", "label": "Magia", "radius": config.small_button_radius, "offset": config.cast_button_offset, "color": Color(0.35, 0.55, 1.0)},
+		{"action": &"cast", "label": "Speciale", "radius": config.small_button_radius, "offset": config.cast_button_offset, "color": Color(0.35, 0.55, 1.0)},
 	]
 
 

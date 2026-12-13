@@ -20,7 +20,7 @@ In alto a destra, sotto il pulsante di pausa, c'è un contatore FPS per verifica
 | Movimento | WASD / frecce | Joystick dinamico nella metà sinistra |
 | Attacco base (combo del Guerriero, colpo a distanza di Mago e Ranger) | J | Pulsante **Attacco** |
 | Schivata | K / Spazio | Pulsante **Schiva** |
-| Abilità speciale | L | Pulsante **Magia** (con il cooldown radiale) |
+| Abilità speciale | L | Pulsante **Speciale** (con il cooldown radiale) |
 | Pausa | Esc / P | Pulsante **II** in alto a destra |
 
 Su desktop i controlli touch sono nascosti. Per provarli con il mouse imposta `force_visible = true` in `data/ui/touch_config.tres`.

@@ -92,6 +92,7 @@ func _build_portal(theme: TileTheme) -> void:
 	var cell: Vector2i = layout.door_slots[0]
 	portal = Door.new()
 	portal.reusable = true
+	portal.show_badge = false
 	portal.setup(layout.cell_center(cell), Vector2.DOWN, float(layout.tile_size), 0, RoomTemplate.KIND_BOSS, FloorNode.REWARD_NONE)
 	if theme != null:
 		portal.closed_texture = theme.door_closed

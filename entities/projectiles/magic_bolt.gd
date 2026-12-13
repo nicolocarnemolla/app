@@ -35,7 +35,8 @@ func launch(origin: Vector2, dir: Vector2, speed: float, dmg: int, knockback: fl
 	source = from
 	rotation = _dir.angle()
 	active = true
-	if look == null or look.trail:
+	trail.visible = look == null or look.trail
+	if trail.visible:
 		trail.restart()
 	else:
 		trail.emitting = false

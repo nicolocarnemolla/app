@@ -16,6 +16,8 @@ var tile_size: float = 32.0
 var is_open: bool = false
 ## Si può attraversare più volte (Varco del Rifugio).
 var reusable: bool = false
+## Insegna con tipo di stanza e ricompensa.
+var show_badge: bool = true
 ## Grafica del varco (facoltativa): senza, la porta è disegnata a codice.
 var closed_texture: Texture2D
 var open_texture: Texture2D
@@ -106,6 +108,8 @@ func _draw_procedural(frame: Rect2, half: float) -> void:
 
 
 func _draw_badge() -> void:
+	if not show_badge:
+		return
 	# Insegna con tipo di stanza e ricompensa.
 	var bob: float = sin(_time * 3.0) * 1.5 if is_open else 0.0
 	var badge_center: Vector2 = inward * (tile_size * 0.9) + Vector2(0, bob)
