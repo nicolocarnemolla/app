@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/boss/morvath_visual.tres" id="2_ext"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Skeleton.tscn" id="3_ext"]
+[ext_resource type="Resource" path="res://data/projectiles/bone_shard.tres" id="4_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Morvath, il Re senza Tomba"
+visual = ExtResource("2_ext")
+max_health = 48
+summon_scene = ExtResource("3_ext")
+ring_projectile = ExtResource("4_ext")
