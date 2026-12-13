@@ -1,0 +1,15 @@
+{
+  "layers": [
+    {"path": "cape/solid/bg", "multiply": [130, 25, 35]},
+    {"path": "weapon/sword/longsword/universal_behind", "file": "{anim}/longsword.png"},
+    {"path": "body/bodies/skeleton"},
+    {"path": "head/heads/skeleton/adult"},
+    {"path": "hat/formal/crown/adult"},
+    {"path": "cape/solid/fg", "multiply": [130, 25, 35]},
+    {"path": "weapon/sword/longsword", "file": "{anim}/longsword.png"}
+  ],
+  "overlays": [
+    {"output": "boss_morvath_slash_behind.png", "layers": [{"path": "weapon/sword/longsword/attack_slash/behind/longsword.png"}]},
+    {"output": "boss_morvath_slash_front.png", "layers": [{"path": "weapon/sword/longsword/attack_slash/longsword.png"}]}
+  ]
+}

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/wraith_visual.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Spettro"
+visual = ExtResource("2_ext")
+max_health = 3
+move_speed = 48.0
+wander_speed = 30.0
+engage_radius = 240.0
+disengage_radius = 320.0
+attack_range = 130.0
+windup_time = 0.75
+windup_backstep_speed = 8.0
+lunge_speed = 400.0
+lunge_time = 0.34
+recover_time = 0.7
+attack_cooldown = 1.0
+attack_knockback = 200.0
+telegraph_line = true
+telegraph_width = 20.0
+attack_animation = &"thrust"
+windup_frame = 1

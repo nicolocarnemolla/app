@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterVisual" format=3]
+
+[ext_resource type="Script" path="res://core/resources/character_visual.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/lpc_layouts/lpc_standard.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+sprite_path = "res://assets/sprites/wraith.png"
+layout = ExtResource("2_ext")
+tint = Color(0.8, 0.88, 1, 0.82)
+placeholder_body = Color(0.3, 0.3, 0.4, 1)

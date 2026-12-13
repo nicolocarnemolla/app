@@ -49,7 +49,20 @@ def compose(raw_dir: str, recipe: dict) -> Image.Image:
         for layer in recipe["layers"]:
             if "only" in layer and anim not in layer["only"]:
                 continue
-            img = load_layer(raw_dir, layer, anim)
+            if "frame" in layer:
+                # Riusa un singolo frame (es. l'arco a riposo dalla prima colonna di shoot) per tutti i frame.
+                src = load_layer(raw_dir, layer, layer.get("source_anim", anim))
+                if src is None:
+                    continue
+                columns = {"spellcast": 7, "thrust": 8, "walk": 9, "slash": 6, "shoot": 13, "hurt": 6}[anim]
+                rows = 1 if anim == "hurt" else 4
+                img = Image.new("RGBA", (columns * FRAME, rows * FRAME), (0, 0, 0, 0))
+                for r in range(rows):
+                    cell = src.crop((layer["frame"] * FRAME, r * FRAME, (layer["frame"] + 1) * FRAME, (r + 1) * FRAME))
+                    for c in range(columns):
+                        img.alpha_composite(cell, (c * FRAME, r * FRAME))
+            else:
+                img = load_layer(raw_dir, layer, anim)
             if img is None:
                 continue
             w = min(img.width, COLUMNS * FRAME)

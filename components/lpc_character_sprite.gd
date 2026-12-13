@@ -25,6 +25,8 @@ func setup(v: CharacterVisual) -> void:
 	assert(v != null and v.layout != null, "LpcCharacterSprite: visual/layout mancanti")
 	visual = v
 	sprite_frames = frames_for(visual)
+	self_modulate = visual.tint
+	scale = Vector2.ONE * visual.scale
 	centered = true
 	var layout: LpcLayout = visual.layout
 	offset = Vector2(0.0, -(float(layout.frame_size.y) * 0.5 - float(layout.feet_margin)))

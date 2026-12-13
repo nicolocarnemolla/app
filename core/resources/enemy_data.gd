@@ -29,6 +29,20 @@ extends Resource
 ## Distanza oltre cui smette di inseguire (isteresi).
 @export var disengage_radius: float = 280.0
 
+@export_group("Comportamento")
+## 0 = mischia (affondo), 1 = a distanza (proiettili). Un nemico nuovo con un comportamento esistente è solo un .tres.
+@export_enum("Mischia:0", "Distanza:1") var behavior: int = 0
+## A distanza: distanza ideale dal giocatore e distanza sotto cui indietreggia.
+@export var preferred_distance: float = 140.0
+@export var retreat_distance: float = 80.0
+## A distanza: velocità di spostamento laterale mentre mantiene la distanza.
+@export var strafe_speed: float = 22.0
+@export var projectile: ProjectileData
+@export var projectile_count: int = 1
+@export var projectile_spread_degrees: float = 0.0
+## Altezza (px sopra i piedi) da cui partono i proiettili.
+@export var projectile_origin_height: float = 22.0
+
 @export_group("Attacco")
 ## Distanza dal giocatore a cui inizia l'attacco.
 @export var attack_range: float = 40.0
@@ -41,6 +55,13 @@ extends Resource
 @export var lunge_speed: float = 230.0
 @export var lunge_time: float = 0.16
 @export var recover_time: float = 0.55
+## Animazione d'attacco (thrust, shoot, spellcast, slash) e frame tenuto fermo durante il preavviso.
+@export var attack_animation: StringName = &"thrust"
+@export var windup_frame: int = 1
+## Disegna a terra la traiettoria dell'attacco durante il preavviso.
+@export var telegraph_line: bool = false
+@export var telegraph_width: float = 14.0
+@export var telegraph_color: Color = Color(1, 0.15, 0.1, 0.45)
 ## Pausa minima tra due attacchi (s).
 @export var attack_cooldown: float = 0.6
 @export var attack_knockback: float = 170.0

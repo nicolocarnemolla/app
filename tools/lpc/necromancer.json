@@ -1,0 +1,12 @@
+{
+  "layers": [
+    {"path": "cape/solid/bg", "multiply": [70, 25, 85]},
+    {"path": "body/bodies/male", "multiply": [215, 205, 200]},
+    {"path": "feet/boots/basic/male", "multiply": [60, 55, 60]},
+    {"path": "legs/pants/male", "multiply": [45, 40, 50]},
+    {"path": "torso/clothes/longsleeve/longsleeve/male", "multiply": [60, 45, 70]},
+    {"path": "head/heads/human/male_gaunt", "multiply": [215, 205, 200]},
+    {"path": "hat/cloth/hood/adult", "multiply": [70, 30, 85]},
+    {"path": "cape/solid/fg", "multiply": [70, 25, 85]}
+  ]
+}

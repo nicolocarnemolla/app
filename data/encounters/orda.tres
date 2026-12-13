@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/encounter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/resources/encounter_wave.gd" id="2_wave"]
+[ext_resource type="Script" path="res://core/resources/encounter_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://entities/enemies/SkeletonArcher.tscn" id="e_A"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Necromancer.tscn" id="e_N"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Skeleton.tscn" id="e_S"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Wraith.tscn" id="e_W"]
+[ext_resource type="PackedScene" path="res://entities/enemies/Zombie.tscn" id="e_Z"]
+
+[sub_resource type="Resource" id="W0S"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_S")
+count = 2
+
+[sub_resource type="Resource" id="W0A"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_A")
+count = 1
+
+[sub_resource type="Resource" id="W0Z"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_Z")
+count = 1
+
+[sub_resource type="Resource" id="Wave0"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W0S"), SubResource("W0A"), SubResource("W0Z")])
+
+[sub_resource type="Resource" id="W1W"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_W")
+count = 1
+
+[sub_resource type="Resource" id="W1N"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_N")
+count = 1
+
+[sub_resource type="Resource" id="W1S"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_S")
+count = 2
+
+[sub_resource type="Resource" id="Wave1"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W1W"), SubResource("W1N"), SubResource("W1S")])
+
+[sub_resource type="Resource" id="W2Z"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_Z")
+count = 1
+
+[sub_resource type="Resource" id="W2A"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_A")
+count = 1
+
+[sub_resource type="Resource" id="W2W"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_W")
+count = 2
+
+[sub_resource type="Resource" id="Wave2"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("W2Z"), SubResource("W2A"), SubResource("W2W")])
+
+[resource]
+script = ExtResource("1_script")
+id = &"orda"
+min_depth = 4
+max_depth = 5
+weight = 1.2
+waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1"), SubResource("Wave2")])

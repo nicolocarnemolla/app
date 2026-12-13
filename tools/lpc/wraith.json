@@ -1,0 +1,9 @@
+{
+  "layers": [
+    {"path": "cape/solid/bg", "multiply": [45, 45, 70]},
+    {"path": "body/bodies/skeleton"},
+    {"path": "head/heads/skeleton/adult"},
+    {"path": "hat/cloth/hood/adult", "multiply": [55, 55, 80]},
+    {"path": "cape/solid/fg", "multiply": [45, 45, 70]}
+  ]
+}

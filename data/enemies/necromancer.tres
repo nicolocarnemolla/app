@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/necromancer_visual.tres" id="2_ext"]
+[ext_resource type="Resource" path="res://data/projectiles/necro_orb.tres" id="3_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Negromante"
+visual = ExtResource("2_ext")
+max_health = 4
+move_speed = 40.0
+engage_radius = 260.0
+disengage_radius = 360.0
+behavior = 1
+preferred_distance = 170.0
+retreat_distance = 110.0
+strafe_speed = 20.0
+projectile = ExtResource("3_ext")
+projectile_count = 3
+projectile_spread_degrees = 28.0
+projectile_origin_height = 28.0
+attack_range = 240.0
+windup_time = 0.85
+windup_backstep_speed = 0.0
+lunge_time = 0.3
+recover_time = 0.6
+attack_cooldown = 2.2
+attack_animation = &"spellcast"
+windup_frame = 2

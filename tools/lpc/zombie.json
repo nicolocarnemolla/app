@@ -1,0 +1,8 @@
+{
+  "layers": [
+    {"path": "body/bodies/male", "multiply": [150, 185, 135]},
+    {"path": "legs/pants/male", "multiply": [85, 75, 65]},
+    {"path": "torso/clothes/longsleeve/longsleeve/male", "multiply": [105, 115, 95]},
+    {"path": "head/heads/zombie/adult"}
+  ]
+}
