@@ -16,6 +16,8 @@ script = ExtResource("1_room")
 
 [node name="Tiles" type="TileMapLayer" parent="."]
 
+[node name="Decor" type="TileMapLayer" parent="."]
+
 [node name="Props" type="Node2D" parent="."]
 
 [node name="Entities" type="Node2D" parent="."]

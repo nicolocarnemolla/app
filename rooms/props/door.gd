@@ -14,6 +14,9 @@ var reward: StringName = &"none"
 var inward: Vector2 = Vector2.DOWN
 var tile_size: float = 32.0
 var is_open: bool = false
+## Grafica del varco (facoltativa): senza, la porta è disegnata a codice.
+var closed_texture: Texture2D
+var open_texture: Texture2D
 
 var _open_amount: float = 0.0
 var _time: float = 0.0
@@ -63,6 +66,26 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var half: float = tile_size * 0.5
 	var frame: Rect2 = Rect2(-half, -half, tile_size, tile_size)
+	if closed_texture != null and open_texture != null:
+		_draw_textured(frame)
+	else:
+		_draw_procedural(frame, half)
+	_draw_badge()
+
+
+func _draw_textured(frame: Rect2) -> void:
+	draw_texture_rect(open_texture, frame, false)
+	if _open_amount > 0.0:
+		var base: Color = PixelIcons.COLORS.get(kind, Color.WHITE)
+		draw_rect(frame.grow(-9.0), Color(base, (0.15 + 0.1 * sin(_time * 4.0)) * _open_amount))
+	# Il cancello si alza scorrendo verso l'alto.
+	if _open_amount < 1.0:
+		var visible_h: float = frame.size.y * (1.0 - _open_amount)
+		var src: Rect2 = Rect2(0, frame.size.y - visible_h, frame.size.x, visible_h)
+		draw_texture_rect_region(closed_texture, Rect2(frame.position, Vector2(frame.size.x, visible_h)), src)
+
+
+func _draw_procedural(frame: Rect2, half: float) -> void:
 	# Arco scuro e cornice.
 	draw_rect(frame.grow(-2.0), Color(0.03, 0.02, 0.04))
 	draw_rect(frame.grow(-2.0), Color(0.55, 0.45, 0.3), false, 2.0)
@@ -78,6 +101,9 @@ func _draw() -> void:
 		var bottom: float = half - 2.0 + bars_offset
 		if bottom > top:
 			draw_line(Vector2(x, top), Vector2(x, bottom), Color(0.42, 0.4, 0.45), 2.0)
+
+
+func _draw_badge() -> void:
 	# Insegna con tipo di stanza e ricompensa.
 	var bob: float = sin(_time * 3.0) * 1.5 if is_open else 0.0
 	var badge_center: Vector2 = inward * (tile_size * 0.9) + Vector2(0, bob)

@@ -341,4 +341,5 @@ sono distribuite con le stesse licenze.
   https://opengameart.org/content/lpc-extended-weapon-animations
 
 Ambienti
-- Pavimento, muri e colonne: segnaposto generati dal gioco (da sostituire con i tile LPC).
+- Pavimento, muri, colonne e porte delle Cripte (assets/tiles/crypt/): tile in pixel art generate con un
+  generatore di immagini (ChatGPT) su richiesta del progetto, ripulite da tools/tiles/prepare_tiles.py.

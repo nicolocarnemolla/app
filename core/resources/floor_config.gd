@@ -11,6 +11,8 @@ extends Resource
 @export var treasure_chance: float = 0.15
 ## Probabilità di un secondo collegamento da un nodo al livello successivo.
 @export var extra_edge_chance: float = 0.45
+## Grafica di pavimenti, muri, colonne, decorazioni e porte (null = tile segnaposto).
+@export var tile_theme: TileTheme
 @export var templates: Array[RoomTemplate] = []
 @export var encounters: Array[EncounterData] = []
 @export var boss_scene: PackedScene

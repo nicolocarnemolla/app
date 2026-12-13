@@ -49,6 +49,7 @@ Nel codice non ci sono valori di gameplay scritti a mano: si modificano tutti da
 - `data/enemies/*.tres`: HP, velocità, ingaggio, comportamento (mischia o a distanza), preavviso, affondo o proiettile. Zombie, spettro e negromante sono definiti solo con i dati.
 - `data/boss/morvath.tres`: vita, fendente, evocazione, anello di schegge, soglia e velocità della fase 2.
 - `data/floors/crypts.tres`: profondità del piano, nodi per livello, probabilità del tesoro, piante, incontri, pool di Benedizioni, pesi delle ricompense.
+- `data/floors/crypts_tiles.tres`: grafica del bioma (pavimenti con il loro peso, facciate e sommità dei muri, colonne, porte, decorazioni). Le PNG da 32×32 sono in `assets/tiles/crypt/` e si rigenerano con `tools/tiles/prepare_tiles.py`.
 - `data/rooms/*.tres`: piante ASCII (`#` muro, `.` pavimento, `O` colonna, `P` partenza, `S` spawn, `D` porta, `F` ricompensa/falò/boss). Per creare una stanza nuova si aggiunge un `.tres` e lo si inserisce nella lista `templates` del piano.
 - `data/encounters/*.tres`: ondate, profondità minima e massima, peso.
 - `data/upgrades/*.tres`: Benedizioni come elenco di modificatori (`stat`, `multiply`, `add`) di `PlayerStats`.

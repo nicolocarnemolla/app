@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TileTheme" format=3]
+
+[ext_resource type="Script" path="res://core/resources/tile_theme.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/floor_a.png" id="floor_a"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/floor_b.png" id="floor_b"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/floor_moss.png" id="floor_moss"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/floor_cracked.png" id="floor_cracked"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/floor_feature.png" id="floor_feature"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/wall_face_a.png" id="wall_face_a"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/wall_face_b.png" id="wall_face_b"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/wall_face_c.png" id="wall_face_c"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/wall_face_moss.png" id="wall_face_moss"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/wall_top.png" id="wall_top"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/pillar_a.png" id="pillar_a"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/pillar_b.png" id="pillar_b"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/door_closed.png" id="door_closed"]
+[ext_resource type="Texture2D" path="res://assets/tiles/crypt/door_open.png" id="door_open"]
+
+[resource]
+script = ExtResource("1_script")
+floors = Array[Texture2D]([ExtResource("floor_a"), ExtResource("floor_b"), ExtResource("floor_moss"), ExtResource("floor_cracked")])
+floor_weights = Array[float]([8.0, 3.0, 0.6, 0.8])
+feature_floor = ExtResource("floor_feature")
+wall_faces = Array[Texture2D]([ExtResource("wall_face_a"), ExtResource("wall_face_a"), ExtResource("wall_face_b"), ExtResource("wall_face_c"), ExtResource("wall_face_moss")])
+wall_tops = Array[Texture2D]([ExtResource("wall_top")])
+pillars = Array[Texture2D]([ExtResource("pillar_a"), ExtResource("pillar_b")])
+door_closed = ExtResource("door_closed")
+door_open = ExtResource("door_open")

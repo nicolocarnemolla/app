@@ -7,6 +7,7 @@ extends Node2D
 @export var debug_seed: int = 0
 
 @onready var tiles: TileMapLayer = $Tiles
+@onready var decor: TileMapLayer = $Decor
 @onready var entities: Node2D = $Entities
 @onready var props: Node2D = $Props
 @onready var player: Player = $Entities/Player
@@ -50,7 +51,8 @@ func _ready() -> void:
 	SaveManager.run = Run.state
 	SaveManager.save_run() # Salvataggio all'ingresso della stanza.
 
-	RoomTiles.build(tiles, layout, rng, template.floor_variant_chance)
+	var feature_floor: bool = node.kind != RoomTemplate.KIND_COMBAT
+	RoomTiles.build(tiles, decor, layout, rng, template.floor_variant_chance, Run.config.tile_theme, feature_floor)
 	player.global_position = layout.cell_center(layout.player_spawn)
 	player.health.current = clampi(Run.state.health, 1, player.health.max_health)
 	player.health.max_health = Run.state.max_health
@@ -227,6 +229,10 @@ func _build_doors() -> void:
 		var target: FloorNode = next[i]
 		var door: Door = Door.new()
 		door.setup(layout.cell_center(cell), Vector2(_inward(cell)), float(layout.tile_size), target.id, target.kind, target.reward)
+		var theme: TileTheme = Run.config.tile_theme
+		if theme != null:
+			door.closed_texture = theme.door_closed
+			door.open_texture = theme.door_open
 		props.add_child(door)
 		door.entered.connect(_on_door_entered)
 		doors.append(door)
